@@ -1,0 +1,156 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "信号家族定性：同一个 SIGSEGV 撞出来的两种死法 + SIGILL",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "laneR",
+      "label": "案 R · 写只读段"
+    },
+    {
+      "id": "laneI",
+      "label": "案 I · 非法指令"
+    },
+    {
+      "id": "laneV",
+      "label": "定性结论"
+    }
+  ],
+  "phases": [
+    {
+      "id": "crash",
+      "label": "真实崩溃",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "evidence",
+      "label": "三方证据",
+      "fromCol": 1,
+      "toCol": 1
+    },
+    {
+      "id": "family",
+      "label": "家族定性",
+      "fromCol": 2,
+      "toCol": 2,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "runR",
+    "coreR",
+    "table",
+    "verdict"
+  ],
+  "nodes": [
+    {
+      "id": "runR",
+      "lane": "laneR",
+      "col": 0,
+      "type": "frontend",
+      "label": "rodata_write",
+      "sublabel": "s[0]='X' 写字面量",
+      "width": 120
+    },
+    {
+      "id": "coreR",
+      "lane": "laneR",
+      "col": 1,
+      "type": "database",
+      "label": "SIGSEGV 139",
+      "sublabel": "si_code=2 ACCERR · si_addr∈.rodata",
+      "tag": "权限型",
+      "width": 136
+    },
+    {
+      "id": "runI",
+      "lane": "laneI",
+      "col": 0,
+      "type": "frontend",
+      "label": "sigill_jump",
+      "sublabel": "跳进全零页执行",
+      "width": 116
+    },
+    {
+      "id": "coreI",
+      "lane": "laneI",
+      "col": 1,
+      "type": "database",
+      "label": "SIGILL 132",
+      "sublabel": "bt #0 ?? · udf #0",
+      "tag": "指令型",
+      "width": 124
+    },
+    {
+      "id": "table",
+      "lane": "laneI",
+      "col": 2,
+      "type": "backend",
+      "label": "三方对账",
+      "sublabel": "exit 码 · si_code · 反汇编",
+      "width": 124
+    },
+    {
+      "id": "verdict",
+      "lane": "laneV",
+      "col": 3,
+      "type": "external",
+      "label": "家族定性表",
+      "sublabel": "MAPERR/ACCERR/SIGILL/SIGBUS",
+      "width": 136
+    }
+  ],
+  "edges": [
+    {
+      "from": "runR",
+      "to": "coreR",
+      "label": "SIGSEGV"
+    },
+    {
+      "from": "runI",
+      "to": "coreI",
+      "label": "SIGILL"
+    },
+    {
+      "from": "coreR",
+      "to": "table",
+      "label": "读 si_code"
+    },
+    {
+      "from": "coreI",
+      "to": "table",
+      "label": "反汇编 pc"
+    },
+    {
+      "from": "table",
+      "to": "verdict",
+      "label": "归入家族",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "两种 SIGSEGV 的分水岭：si_code",
+      "items": [
+        "MAPERR=1：地址根本没映射（NULL/野指针，项目 4/5）",
+        "ACCERR=2：地址映射了但权限不许（本案 R：写 .rodata 只读页）",
+        "定性动作不同：MAPERR 查指针来源，ACCERR 查页权限与段归属"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "SIGILL 与 SIGBUS 备忘",
+      "items": [
+        "SIGILL(4)：pc 指向的不是合法指令——野跳到数据页（全零=arm64 UDF）",
+        "SIGBUS(7)：对齐错误或 mmap 文件被截断后访问尾部，罕见但真实",
+        "bt #0 是 ?? 不一定是坏消息：先 x/i $pc 看指令，再 info symbol 定位段"
+      ]
+    }
+  ]
+}

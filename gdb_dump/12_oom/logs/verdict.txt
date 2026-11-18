@@ -1,0 +1,4 @@
+案 A：malloc 失败返回 NULL → 用户代码解引用 → SIGSEGV → 有 core
+      证据链完整：bt 定位检查缺失行，修复方向是判空或 abort（fast-fail）
+案 B：物理内存耗尽 → 内核 OOM Killer 直接 SIGKILL → 无 core
+      证据链靠外围：OOMKilled 状态 + 容器日志 + dmesg；修复方向是修泄漏/限流

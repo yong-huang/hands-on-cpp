@@ -1,0 +1,213 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "编译四阶段管线：从 .cpp 到可执行文件",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "unit_utils",
+      "label": "编译单元 math_utils.cpp"
+    },
+    {
+      "id": "unit_main",
+      "label": "编译单元 main.cpp（主路径）"
+    },
+    {
+      "id": "link",
+      "label": "链接器"
+    }
+  ],
+  "phases": [
+    {
+      "id": "src",
+      "label": "源文件",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "middle",
+      "label": "编译中间产物",
+      "fromCol": 1,
+      "toCol": 2
+    },
+    {
+      "id": "obj",
+      "label": "目标文件 .o",
+      "fromCol": 3,
+      "toCol": 3
+    },
+    {
+      "id": "linkphase",
+      "label": "链接成成品",
+      "fromCol": 4,
+      "toCol": 5,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "m_src",
+    "m_i",
+    "m_s",
+    "m_o",
+    "ld",
+    "demo"
+  ],
+  "nodes": [
+    {
+      "id": "u_src",
+      "lane": "unit_utils",
+      "col": 0,
+      "type": "frontend",
+      "label": "math_utils.cpp",
+      "sublabel": "定义所在地"
+    },
+    {
+      "id": "m_src",
+      "lane": "unit_main",
+      "col": 0,
+      "type": "frontend",
+      "label": "main.cpp",
+      "sublabel": "只有调用"
+    },
+    {
+      "id": "u_i",
+      "lane": "unit_utils",
+      "col": 1,
+      "type": "backend",
+      "label": ".i 预处理产物",
+      "sublabel": "头文件已展开"
+    },
+    {
+      "id": "m_i",
+      "lane": "unit_main",
+      "col": 1,
+      "type": "backend",
+      "label": ".i 预处理产物",
+      "sublabel": "头文件已展开"
+    },
+    {
+      "id": "u_s",
+      "lane": "unit_utils",
+      "col": 2,
+      "type": "backend",
+      "label": ".s 汇编",
+      "sublabel": "修饰名 __Z3addii"
+    },
+    {
+      "id": "m_s",
+      "lane": "unit_main",
+      "col": 2,
+      "type": "backend",
+      "label": ".s 汇编",
+      "sublabel": "欠条已登记"
+    },
+    {
+      "id": "u_o",
+      "lane": "unit_utils",
+      "col": 3,
+      "type": "backend",
+      "label": "math_utils.o",
+      "sublabel": "T add · S _g_calls",
+      "tag": "符号出厂"
+    },
+    {
+      "id": "m_o",
+      "lane": "unit_main",
+      "col": 3,
+      "type": "backend",
+      "label": "main.o",
+      "sublabel": "U add · U g_calls",
+      "tag": "带欠条"
+    },
+    {
+      "id": "ld",
+      "lane": "link",
+      "col": 4,
+      "type": "messagebus",
+      "label": "链接器 ld",
+      "sublabel": "合并 .o · 兑现欠条",
+      "tag": "两类链接错误"
+    },
+    {
+      "id": "demo",
+      "lane": "link",
+      "col": 5,
+      "type": "external",
+      "label": "demo",
+      "sublabel": "可执行文件 · 符号全解析"
+    }
+  ],
+  "edges": [
+    {
+      "from": "u_src",
+      "to": "u_i",
+      "label": "预处理 -E"
+    },
+    {
+      "from": "m_src",
+      "to": "m_i",
+      "label": "预处理 -E"
+    },
+    {
+      "from": "u_i",
+      "to": "u_s",
+      "label": "编译 -S"
+    },
+    {
+      "from": "m_i",
+      "to": "m_s",
+      "label": "编译 -S"
+    },
+    {
+      "from": "u_s",
+      "to": "u_o",
+      "label": "汇编 -c"
+    },
+    {
+      "from": "m_s",
+      "to": "m_o",
+      "label": "汇编 -c"
+    },
+    {
+      "from": "m_o",
+      "to": "ld",
+      "label": "提交 .o",
+      "variant": "emphasis"
+    },
+    {
+      "from": "u_o",
+      "to": "ld",
+      "label": "提交 .o",
+      "variant": "emphasis"
+    },
+    {
+      "from": "ld",
+      "to": "demo",
+      "label": "U 欠条 → T 实现体",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "符号的两副面孔",
+      "items": [
+        "T/S：对外营业（add、g_calls），可被其他 .o 引用",
+        "t（小写）：static 文件私有符号，链接器不对外解析",
+        "U：欠条；链接后兑现为 T，兑现不了即 undefined symbol"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "两类经典链接错误",
+      "items": [
+        "undefined symbol：有声明、无定义",
+        "duplicate symbol：同一符号两处定义，违反 ODR",
+        "两者都在链接期爆出，编译阶段毫无察觉"
+      ]
+    }
+  ]
+}

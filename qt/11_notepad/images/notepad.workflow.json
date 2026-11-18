@@ -1,0 +1,40 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": { "title": "记事本全场景：从键入到关闭拦截的一条龙", "quality_profile": "showcase", "locale": "zh-CN" },
+  "lanes": [
+    { "id": "win", "label": "窗口交互" },
+    { "id": "persist", "label": "持久层" }
+  ],
+  "phases": [
+    { "id": "edit", "label": "编辑与查找", "fromCol": 0, "toCol": 1 },
+    { "id": "save", "label": "落盘", "fromCol": 2, "toCol": 3 },
+    { "id": "close", "label": "关闭闭环", "fromCol": 4, "toCol": 5, "variant": "emphasis" }
+  ],
+  "mainPath": ["input", "find", "saveas", "dirty2", "close", "write"],
+  "nodes": [
+    { "id": "input", "lane": "win", "col": 0, "type": "frontend", "label": "键入内容", "sublabel": "脏标志 ●" },
+    { "id": "find", "lane": "win", "col": 1, "type": "backend", "label": "查找对话框", "sublabel": "非模态" },
+    { "id": "saveas", "lane": "persist", "col": 2, "type": "backend", "label": "saveAsFile", "sublabel": "钩子给路径" },
+    { "id": "dirty2", "lane": "win", "col": 3, "type": "backend", "label": "二次置脏", "sublabel": "继续键入" },
+    { "id": "close", "lane": "win", "col": 4, "type": "messagebus", "label": "closeEvent", "sublabel": "三选一确认", "tag": "注入选保存" },
+    { "id": "write", "lane": "persist", "col": 5, "type": "external", "label": "写盘+最近", "sublabel": "recentCount=1" }
+  ],
+  "edges": [
+    { "from": "input", "to": "find", "label": "查找命中" },
+    { "from": "find", "to": "saveas", "label": "另存落盘", "variant": "emphasis" },
+    { "from": "saveas", "to": "dirty2", "label": "继续编辑" },
+    { "from": "dirty2", "to": "close", "label": "触发拦截", "variant": "emphasis" },
+    { "from": "close", "to": "write", "label": "选保存写盘" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "钩子注入模式", "items": [
+      "静态对话框会阻塞：askSavePath / askOpenPath / closeChoice 三个注入点",
+      "真人路径走 QFileDialog 与 QMessageBox，测试注入固定答案",
+      "验收三条全部零人工点击，可进 CI" ] },
+    { "dot": "rose", "title": "实测三坑", "items": [
+      "m_find 未建先连菜单 → SIGBUS（构造顺序即生死）",
+      "keyClicks 只支持 ASCII：中文内容走 setPlainText 再显式置脏",
+      "关掉唯一窗口=应用退出：demo 先 setQuitOnLastWindowClosed(false)" ] }
+  ]
+}

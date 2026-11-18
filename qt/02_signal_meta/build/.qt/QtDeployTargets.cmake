@@ -1,0 +1,5 @@
+set(__QT_DEPLOY_TARGETS "signal_meta_demo;test_temperature")
+set(__QT_DEPLOY_TARGET_signal_meta_demo_FILE /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/02_signal_meta/build/signal_meta_demo)
+set(__QT_DEPLOY_TARGET_signal_meta_demo_TYPE EXECUTABLE)
+set(__QT_DEPLOY_TARGET_test_temperature_FILE /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/02_signal_meta/build/test_temperature)
+set(__QT_DEPLOY_TARGET_test_temperature_TYPE EXECUTABLE)

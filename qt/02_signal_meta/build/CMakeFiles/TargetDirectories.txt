@@ -1,0 +1,9 @@
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/02_signal_meta/build/CMakeFiles/signal_meta_demo.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/02_signal_meta/build/CMakeFiles/test_temperature.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/02_signal_meta/build/CMakeFiles/test.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/02_signal_meta/build/CMakeFiles/edit_cache.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/02_signal_meta/build/CMakeFiles/rebuild_cache.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/02_signal_meta/build/CMakeFiles/signal_meta_demo_autogen_timestamp_deps.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/02_signal_meta/build/CMakeFiles/signal_meta_demo_autogen.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/02_signal_meta/build/CMakeFiles/test_temperature_autogen_timestamp_deps.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/02_signal_meta/build/CMakeFiles/test_temperature_autogen.dir

@@ -1,0 +1,7 @@
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/01_build_first_window/build
+[  0%] Built target first_window_autogen_timestamp_deps
+[ 25%] Built target first_window_autogen
+[100%] Built target first_window

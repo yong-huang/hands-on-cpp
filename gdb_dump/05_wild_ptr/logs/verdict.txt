@@ -1,0 +1,2 @@
+NULL 家族     si_addr < 0x1000        基址恒 NULL，值稳定可复现
+野指针/悬垂   si_addr 为大地址且通常不在 mappings 中   值随机（uninit）或随生命周期变化（dangling）

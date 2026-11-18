@@ -1,0 +1,5 @@
+set(__QT_DEPLOY_TARGETS "events_demo;test_events")
+set(__QT_DEPLOY_TARGET_events_demo_FILE /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/04_events/build/events_demo)
+set(__QT_DEPLOY_TARGET_events_demo_TYPE EXECUTABLE)
+set(__QT_DEPLOY_TARGET_test_events_FILE /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/04_events/build/test_events)
+set(__QT_DEPLOY_TARGET_test_events_TYPE EXECUTABLE)

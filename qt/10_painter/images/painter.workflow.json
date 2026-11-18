@@ -1,0 +1,146 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "一笔画的旅程：事件流进缓冲，缓冲贴上屏幕",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "front",
+      "label": "前台（事件与显示）"
+    },
+    {
+      "id": "back",
+      "label": "后台缓冲（QPixmap）"
+    }
+  ],
+  "phases": [
+    {
+      "id": "draw",
+      "label": "画一笔",
+      "fromCol": 0,
+      "toCol": 2,
+      "variant": "emphasis"
+    },
+    {
+      "id": "show",
+      "label": "显示与保存",
+      "fromCol": 3,
+      "toCol": 4
+    },
+    {
+      "id": "undo",
+      "label": "撤销重放",
+      "fromCol": 5,
+      "toCol": 5
+    }
+  ],
+  "mainPath": [
+    "press",
+    "append",
+    "buffer",
+    "paint"
+  ],
+  "nodes": [
+    {
+      "id": "press",
+      "lane": "front",
+      "col": 0,
+      "type": "frontend",
+      "label": "鼠标按下",
+      "sublabel": "QTest 合成"
+    },
+    {
+      "id": "append",
+      "lane": "front",
+      "col": 1,
+      "type": "backend",
+      "label": "move 轨迹",
+      "sublabel": "线段逐段追加"
+    },
+    {
+      "id": "buffer",
+      "lane": "back",
+      "col": 2,
+      "type": "backend",
+      "label": "增量画入",
+      "sublabel": "QPixmap 缓冲",
+      "tag": "双缓冲"
+    },
+    {
+      "id": "paint",
+      "lane": "front",
+      "col": 3,
+      "type": "backend",
+      "label": "paintEvent",
+      "sublabel": "全量贴图"
+    },
+    {
+      "id": "save",
+      "lane": "front",
+      "col": 4,
+      "type": "external",
+      "label": "save PNG",
+      "sublabel": "缓冲即成图"
+    },
+    {
+      "id": "undo",
+      "lane": "back",
+      "col": 5,
+      "type": "backend",
+      "label": "undo 重放",
+      "sublabel": "白底重画历史"
+    }
+  ],
+  "edges": [
+    {
+      "from": "press",
+      "to": "append",
+      "label": "move 事件流",
+      "variant": "emphasis"
+    },
+    {
+      "from": "append",
+      "to": "buffer",
+      "label": "增量画入",
+      "variant": "emphasis"
+    },
+    {
+      "from": "buffer",
+      "to": "paint",
+      "label": "贴缓冲上屏"
+    },
+    {
+      "from": "buffer",
+      "to": "save",
+      "label": "缓冲即成品"
+    },
+    {
+      "from": "undo",
+      "to": "buffer",
+      "label": "重画全历史"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "双缓冲为何",
+      "items": [
+        "paintEvent 只贴图不重算：轨迹再长也是一次 blit",
+        "move 事件只往缓冲增量画一小段，不惊动全屏重放",
+        "undo 走全量重放：白底+历史笔画，代价可接受"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "像素断言口径",
+      "items": [
+        "不用抗锯齿：像素颜色确定，断言可复现",
+        "采样点先按几何算再断言：笔宽 4 覆盖 y=48~52",
+        "demo 的 (100,80) 采样翻车：对角线实际过 (100,84)"
+      ]
+    }
+  ]
+}

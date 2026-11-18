@@ -1,0 +1,5 @@
+# Hashes of file build rules.
+ef2c79a79b59f30a6fca2189c99736a3 CMakeFiles/music_demo_autogen
+ef2c79a79b59f30a6fca2189c99736a3 CMakeFiles/test_music_autogen
+fc77bd2a1c84e149bad6ac9039e587c4 music_demo_autogen/timestamp
+b7a7a2c5ec235bd1ffa1d2a0e2c086f8 test_music_autogen/timestamp

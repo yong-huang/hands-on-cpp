@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "大地址定性管线：si_addr 指纹 → mappings 归属核查",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      560
+    ]
+  },
+  "stages": [
+    {
+      "label": "两个真实现场"
+    },
+    {
+      "label": "core 证据区"
+    },
+    {
+      "label": "地址归属核查"
+    },
+    {
+      "label": "区外判定"
+    },
+    {
+      "label": "定性结论"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "scenes",
+      "type": "security",
+      "label": "两个大地址现场",
+      "sublabel": "未初始化 · 悬垂大块",
+      "tag": "两次真崩溃",
+      "stage": 0,
+      "row": 1,
+      "width": 132
+    },
+    {
+      "id": "evidence",
+      "type": "database",
+      "label": "NT_SIGINFO",
+      "sublabel": "si_addr 是大地址",
+      "tag": "0xff00000000 等",
+      "stage": 1,
+      "row": 1,
+      "width": 120
+    },
+    {
+      "id": "mappings",
+      "type": "database",
+      "label": "info proc mappings",
+      "sublabel": "NT_FILE 还原的区间清单",
+      "stage": 2,
+      "row": 1,
+      "width": 140
+    },
+    {
+      "id": "outside",
+      "type": "backend",
+      "label": "逐区间比对",
+      "sublabel": "si_addr 不落任何 [起,止)",
+      "stage": 3,
+      "row": 1,
+      "width": 132
+    },
+    {
+      "id": "verdict",
+      "type": "external",
+      "label": "非 NULL 家族",
+      "sublabel": "野指针 / 悬垂定性",
+      "tag": "区外即野",
+      "stage": 4,
+      "row": 1,
+      "width": 120
+    }
+  ],
+  "flows": [
+    {
+      "from": "scenes",
+      "to": "evidence",
+      "label": "两份 core",
+      "variant": "emphasis"
+    },
+    {
+      "from": "evidence",
+      "to": "mappings",
+      "label": "地址 + 映射表"
+    },
+    {
+      "from": "mappings",
+      "to": "outside",
+      "label": "逐条比对"
+    },
+    {
+      "from": "outside",
+      "to": "verdict",
+      "label": "区外即野",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "悬垂版为什么必然崩",
+      "items": [
+        "malloc 1MB > mmap 阈值 128KB：分配走 mmap 独立映射",
+        "free 大块即 munmap：页当场还给内核",
+        "之后再读 = 访问已撤销映射 —— 必然 SIGSEGV(MAPERR)"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "与 NULL 家族的分界",
+      "items": [
+        "NULL 系：si_addr < 0x1000，基址恒 0，值稳定可复现",
+        "野指针系：si_addr 大地址且通常不在 mappings 中，值随机",
+        "两族修法不同：NULL 加判空，野指针查生命周期"
+      ]
+    }
+  ]
+}

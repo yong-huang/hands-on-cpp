@@ -1,0 +1,174 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "double free 的生成链：tcache key 命中 → abort 链 → SIGABRT core",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "app",
+      "label": "业务代码"
+    },
+    {
+      "id": "glibc",
+      "label": "glibc 堆管理"
+    },
+    {
+      "id": "evidence",
+      "label": "断案证据"
+    }
+  ],
+  "phases": [
+    {
+      "id": "first",
+      "label": "第一次 free",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "second",
+      "label": "第二次 free",
+      "fromCol": 1,
+      "toCol": 2,
+      "variant": "emphasis"
+    },
+    {
+      "id": "dump",
+      "label": "core 落盘",
+      "fromCol": 3,
+      "toCol": 4
+    }
+  ],
+  "mainPath": [
+    "free1",
+    "tcache",
+    "free2",
+    "chkfail",
+    "abort",
+    "core"
+  ],
+  "nodes": [
+    {
+      "id": "free1",
+      "lane": "app",
+      "col": 0,
+      "type": "frontend",
+      "label": "free(p) 第一次",
+      "sublabel": "df_test.c:9",
+      "width": 116
+    },
+    {
+      "id": "tcache",
+      "lane": "glibc",
+      "col": 1,
+      "type": "database",
+      "label": "块入 tcache 链首",
+      "sublabel": "偏移 8 写入随机 key",
+      "width": 124
+    },
+    {
+      "id": "free2",
+      "lane": "app",
+      "col": 2,
+      "type": "security",
+      "label": "free(p) 第二次",
+      "sublabel": "df_test.c:11 —— key 仍命中",
+      "tag": "遍历确认",
+      "width": 128
+    },
+    {
+      "id": "chkfail",
+      "lane": "glibc",
+      "col": 3,
+      "type": "backend",
+      "label": "malloc_printerr",
+      "sublabel": "消息串作参数入栈",
+      "tag": "double free detected",
+      "width": 132
+    },
+    {
+      "id": "abort",
+      "lane": "glibc",
+      "col": 4,
+      "type": "backend",
+      "label": "abort",
+      "sublabel": "libc_message → raise(SIGABRT=6)",
+      "width": 136
+    },
+    {
+      "id": "core",
+      "lane": "evidence",
+      "col": 4,
+      "type": "database",
+      "label": "core SIGABRT",
+      "sublabel": "exit 134 · 完整 abort 链",
+      "width": 124
+    },
+    {
+      "id": "bt",
+      "lane": "evidence",
+      "col": 5,
+      "type": "external",
+      "label": "bt 断案",
+      "sublabel": "#5 参数即错误消息 · #8 业务行",
+      "tag": "消息可复活",
+      "width": 132
+    }
+  ],
+  "edges": [
+    {
+      "from": "free1",
+      "to": "tcache",
+      "label": "入库"
+    },
+    {
+      "from": "tcache",
+      "to": "free2",
+      "label": "同块再交"
+    },
+    {
+      "from": "free2",
+      "to": "chkfail",
+      "label": "key 命中",
+      "variant": "emphasis"
+    },
+    {
+      "from": "chkfail",
+      "to": "abort",
+      "label": "打印并终止"
+    },
+    {
+      "from": "abort",
+      "to": "core",
+      "label": "转储"
+    },
+    {
+      "from": "core",
+      "to": "bt",
+      "label": "打开现场",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "tcache key 检测（glibc 2.34+）",
+      "items": [
+        "free 时在块偏移 8 写入本线程随机 key",
+        "再 free 时 key 仍命中 → 遍历 tcache 链表二次确认 → 判 double free",
+        "把'静默的双引用'变成确定性 abort：宁可崩，不给堆破坏留活口"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "消息能从 core 复活吗？",
+      "items": [
+        "能：bt #5 的参数栏原样写着 malloc_printerr 的消息串",
+        "stderr 的输出行为不再重放，但消息文本与调用链都在 core 里",
+        "验证方法：frame 5 后 print str —— 项目答辩时的加分细节"
+      ]
+    }
+  ]
+}

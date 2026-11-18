@@ -1,0 +1,211 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "数据的三条持久化路径：文本、二进制与设置",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "text",
+      "label": "文本路径"
+    },
+    {
+      "id": "binary",
+      "label": "二进制路径"
+    },
+    {
+      "id": "settings",
+      "label": "设置路径"
+    }
+  ],
+  "phases": [
+    {
+      "id": "src",
+      "label": "内存数据",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "io",
+      "label": "流与写盘",
+      "fromCol": 1,
+      "toCol": 1
+    },
+    {
+      "id": "file",
+      "label": "落盘产物",
+      "fromCol": 2,
+      "toCol": 2
+    },
+    {
+      "id": "back",
+      "label": "读回验收",
+      "fromCol": 3,
+      "toCol": 4,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "tsrc",
+    "tsave",
+    "tfile",
+    "tback"
+  ],
+  "nodes": [
+    {
+      "id": "tsrc",
+      "lane": "text",
+      "col": 0,
+      "type": "frontend",
+      "label": "中文字符串",
+      "sublabel": "多行含多字节"
+    },
+    {
+      "id": "tsave",
+      "lane": "text",
+      "col": 1,
+      "type": "backend",
+      "label": "QTextStream",
+      "sublabel": "显式 UTF-8"
+    },
+    {
+      "id": "tfile",
+      "lane": "text",
+      "col": 2,
+      "type": "external",
+      "label": "note.txt",
+      "sublabel": "文本落盘"
+    },
+    {
+      "id": "tback",
+      "lane": "text",
+      "col": 3,
+      "type": "backend",
+      "label": "读回比对",
+      "sublabel": "逐字符一致",
+      "tag": "round-trip"
+    },
+    {
+      "id": "bsrc",
+      "lane": "binary",
+      "col": 0,
+      "type": "frontend",
+      "label": "结构化数据",
+      "sublabel": "magic+值+列表"
+    },
+    {
+      "id": "bsave",
+      "lane": "binary",
+      "col": 1,
+      "type": "backend",
+      "label": "QDataStream",
+      "sublabel": "setVersion",
+      "tag": "版本入档"
+    },
+    {
+      "id": "bfile",
+      "lane": "binary",
+      "col": 2,
+      "type": "external",
+      "label": "data.bin",
+      "sublabel": "二进制落盘"
+    },
+    {
+      "id": "bback",
+      "lane": "binary",
+      "col": 3,
+      "type": "backend",
+      "label": "字段还原",
+      "sublabel": "逐字段一致"
+    },
+    {
+      "id": "scfg",
+      "lane": "settings",
+      "col": 1,
+      "type": "backend",
+      "label": "QSettings",
+      "sublabel": "IniFormat"
+    },
+    {
+      "id": "sfile",
+      "lane": "settings",
+      "col": 2,
+      "type": "external",
+      "label": "recent.ini",
+      "sublabel": "临时目录隔离"
+    },
+    {
+      "id": "sback",
+      "lane": "settings",
+      "col": 3,
+      "type": "backend",
+      "label": "去重置顶",
+      "sublabel": "上限 5 条"
+    }
+  ],
+  "edges": [
+    {
+      "from": "tsrc",
+      "to": "tsave",
+      "label": "流式写出"
+    },
+    {
+      "from": "tsave",
+      "to": "tfile",
+      "label": "UTF-8 字节"
+    },
+    {
+      "from": "tfile",
+      "to": "tback",
+      "label": "loadText",
+      "variant": "emphasis"
+    },
+    {
+      "from": "bsrc",
+      "to": "bsave",
+      "label": "序列化"
+    },
+    {
+      "from": "bsave",
+      "to": "bfile",
+      "label": "二进制字节"
+    },
+    {
+      "from": "bfile",
+      "to": "bback",
+      "label": "反序列化"
+    },
+    {
+      "from": "scfg",
+      "to": "sfile",
+      "label": "键值落盘"
+    },
+    {
+      "from": "sfile",
+      "to": "sback",
+      "label": "重启读回"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "两条流的分工",
+      "items": [
+        "QTextStream 管\"人要读\"的文本，编码必须显式 UTF-8",
+        "QDataStream 管\"机器要读\"的二进制，setVersion 写入档案",
+        "QSettings 管配置键值，IniFormat 指定路径便于测试隔离"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "版本兼容口径（实测）",
+      "items": [
+        "跨版本读基本类型（int）实测仍可读：头部布局稳定",
+        "复杂结构跨版本可能漂移，两端必须同一 setVersion",
+        "QTemporaryDir 隔离测试产物，不碰用户真实配置"
+      ]
+    }
+  ]
+}

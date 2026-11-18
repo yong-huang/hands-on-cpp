@@ -1,0 +1,11 @@
+
+=====> [check-1] otool -L 主二进制：零 /opt/homebrew 引用（全部指向 bundle 内 @executable_path）
+  ✅ otool -L 无 /opt/homebrew 引用
+
+=====> [check-2] bundle 自含：Frameworks 目录有 Qt 框架，Info.plist 有可执行声明
+  ✅ QtWidgets/QtGui/QtCore 框架在列，Info.plist 含 CFBundleExecutable
+
+=====> [check-3] bundle 二进制原生启动（真实用户路径）：退出码 0
+  ✅ 原生（cocoa）启动退出码 0
+
+✅ 三条验收全过：bundle 自含、无 brew 依赖路径、可独立启动

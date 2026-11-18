@@ -1,0 +1,187 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "两种内存耗尽的死法：有 core 与没 core 的分野",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "laneA",
+      "label": "案 A · malloc 失败（有 core）"
+    },
+    {
+      "id": "laneB",
+      "label": "案 B · OOM Killer（无 core）"
+    },
+    {
+      "id": "laneV",
+      "label": "判别与修复"
+    }
+  ],
+  "phases": [
+    {
+      "id": "trigger",
+      "label": "触发",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "die",
+      "label": "死亡方式",
+      "fromCol": 2,
+      "toCol": 2
+    },
+    {
+      "id": "solve",
+      "label": "证据与修复",
+      "fromCol": 3,
+      "toCol": 4,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "mallocnull",
+    "deref",
+    "corepath",
+    "judgment"
+  ],
+  "nodes": [
+    {
+      "id": "mallocnull",
+      "lane": "laneA",
+      "col": 0,
+      "type": "security",
+      "label": "malloc → NULL",
+      "sublabel": "ulimit -v 限虚拟内存",
+      "width": 120
+    },
+    {
+      "id": "deref",
+      "lane": "laneA",
+      "col": 1,
+      "type": "backend",
+      "label": "解引用 NULL",
+      "sublabel": "检查缺失 → SIGSEGV",
+      "tag": "oom_demo.c:17",
+      "width": 124
+    },
+    {
+      "id": "corepath",
+      "lane": "laneA",
+      "col": 2,
+      "type": "database",
+      "label": "SIGSEGV core",
+      "sublabel": "bt 定位检查缺失行",
+      "tag": "有 core",
+      "width": 124
+    },
+    {
+      "id": "leakloop",
+      "lane": "laneB",
+      "col": 0,
+      "type": "security",
+      "label": "持续泄漏",
+      "sublabel": "每轮 32MB 真实触碰",
+      "width": 116
+    },
+    {
+      "id": "oomkill",
+      "lane": "laneB",
+      "col": 1,
+      "type": "backend",
+      "label": "cgroup 超限",
+      "sublabel": "内核 OOM Killer → SIGKILL",
+      "tag": "exit 137",
+      "width": 128
+    },
+    {
+      "id": "nocore",
+      "lane": "laneB",
+      "col": 2,
+      "type": "external",
+      "label": "无 core",
+      "sublabel": "内核直接击杀，不走转储",
+      "tag": "OOMKilled=true",
+      "width": 120
+    },
+    {
+      "id": "judgment",
+      "lane": "laneV",
+      "col": 3,
+      "type": "backend",
+      "label": "死法判别",
+      "sublabel": "有 core 查代码 · 没 core 查平台",
+      "width": 136
+    },
+    {
+      "id": "fix",
+      "lane": "laneV",
+      "col": 4,
+      "type": "external",
+      "label": "修复分向",
+      "sublabel": "判空 fast-fail / 修泄漏限流",
+      "width": 124
+    }
+  ],
+  "edges": [
+    {
+      "from": "mallocnull",
+      "to": "deref",
+      "label": "检查缺失"
+    },
+    {
+      "from": "deref",
+      "to": "corepath",
+      "label": "SIGSEGV"
+    },
+    {
+      "from": "leakloop",
+      "to": "oomkill",
+      "label": "物理页耗尽"
+    },
+    {
+      "from": "oomkill",
+      "to": "nocore",
+      "label": "SIGKILL"
+    },
+    {
+      "from": "corepath",
+      "to": "judgment",
+      "label": "bt 取证"
+    },
+    {
+      "from": "nocore",
+      "to": "judgment",
+      "label": "平台取证",
+      "role": "branch"
+    },
+    {
+      "from": "judgment",
+      "to": "fix",
+      "label": "分向修复",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "为什么 OOM Kill 没有 core",
+      "items": [
+        "SIGSEGV 走信号机制：内核按 core_pattern 写转储，然后才终止",
+        "OOM Killer 直接发 SIGKILL：任务被立即回收，根本不进信号处理",
+        "内存都已耗尽，写 core 也要内存——物理上就转储不动"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "没 core 的证据链（本案全拿到）",
+      "items": [
+        "docker inspect OOMKilled=true（退出状态里的官方结论）",
+        "容器日志：泄漏进程最后的 round 打印",
+        "dmesg：Memory cgroup out of memory: Killed process (oom_demo)"
+      ]
+    }
+  ]
+}

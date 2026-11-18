@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "NULL 系崩溃定性管线：三个现场 → si_addr 指纹 → 偏移反推",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      560
+    ]
+  },
+  "stages": [
+    {
+      "label": "三个真实现场"
+    },
+    {
+      "label": "core 证据区"
+    },
+    {
+      "label": "si_addr 指纹"
+    },
+    {
+      "label": "偏移反推"
+    },
+    {
+      "label": "定性结论"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "scenes",
+      "type": "security",
+      "stage": 0,
+      "row": 1,
+      "label": "三个 NULL 现场",
+      "sublabel": "解引用 · +4 · +16",
+      "tag": "三次真崩溃",
+      "width": 128
+    },
+    {
+      "id": "siginfo",
+      "type": "database",
+      "label": "NT_SIGINFO",
+      "sublabel": "core 里的死亡证明",
+      "tag": "si_signo=11 ×3",
+      "stage": 1,
+      "row": 1
+    },
+    {
+      "id": "siaddr",
+      "type": "backend",
+      "label": "si_addr 指纹",
+      "sublabel": "0x0/0x4/0x10 都小于一页",
+      "stage": 2,
+      "row": 1,
+      "width": 120
+    },
+    {
+      "id": "offset",
+      "type": "backend",
+      "label": "偏移验算",
+      "sublabel": "score = 基址 + 0x10",
+      "stage": 3,
+      "row": 1,
+      "width": 130
+    },
+    {
+      "id": "verdict",
+      "type": "external",
+      "label": "定性结论",
+      "sublabel": "NULL 基址 + 结构体偏移",
+      "tag": "凶手是传参方",
+      "stage": 4,
+      "row": 1
+    }
+  ],
+  "flows": [
+    {
+      "from": "scenes",
+      "to": "siginfo",
+      "label": "三份 core",
+      "variant": "emphasis"
+    },
+    {
+      "from": "siginfo",
+      "to": "siaddr",
+      "label": "读死亡证明"
+    },
+    {
+      "from": "siaddr",
+      "to": "offset",
+      "label": "拆出偏移量"
+    },
+    {
+      "from": "offset",
+      "to": "verdict",
+      "label": "指认成员",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "为什么小地址 ⇒ NULL",
+      "items": [
+        "页大小 4096：0x0~0xFFF 整页被内核设为不可访问（NULL 保护页）",
+        "ptype struct player 看布局：hp+0 · mp+4 · name+8 · score+16",
+        "合法堆/栈地址带随机化基址，不会落在这个区间",
+        "si_addr = 0x0/0x4/0x10 ⇒ 基址是 NULL，偏移是结构体成员位置"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "定性之后问下一个问题",
+      "items": [
+        "NULL 是谁传进来的：沿 bt 回到调用方看赋值/返回路径",
+        "偏移巨大（如 +0x2a8）一样定姓：NULL + 大偏移 = 大结构体或指针算术越级",
+        "防御位置：入口判空；失败返回 NULL 的函数改用错误码"
+      ]
+    }
+  ]
+}

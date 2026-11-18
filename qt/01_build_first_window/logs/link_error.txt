@@ -1,0 +1,119 @@
+[  0%] Built target first_window_autogen_timestamp_deps
+[ 25%] Automatic MOC for target first_window
+[ 25%] Built target first_window_autogen
+[ 50%] Building CXX object CMakeFiles/first_window.dir/first_window_autogen/mocs_compilation.cpp.o
+[ 75%] Building CXX object CMakeFiles/first_window.dir/main.cpp.o
+[100%] Linking CXX executable first_window
+Undefined symbols for architecture arm64:
+  "qt_assert_x(char const*, char const*, char const*, int)", referenced from:
+      QtPrivate::QCheckedIntegers::AssertReportPolicy::check(bool, char const*, char const*) in main.cpp.o
+      QMetaObject::Connection QObject::connect<void (QAbstractButton::*)(bool), main::$_0>(QtPrivate::FunctionPointer<void (QAbstractButton::*)(bool)>::Object const*, void (QAbstractButton::*)(bool), QtPrivate::ContextTypeForFunctor<main::$_0, void>::ContextType const*, main::$_0&&, Qt::ConnectionType) in main.cpp.o
+  "qt_assert(char const*, char const*, int)", referenced from:
+      QByteArrayView::QByteArrayView<char, true>(char const*, long long) in main.cpp.o
+      QByteArrayView::QByteArrayView<char, true>(char const*, long long) in main.cpp.o
+      QtPrivate::QPodArrayOps<char16_t>::destroyAll() in main.cpp.o
+      QtPrivate::QPodArrayOps<char16_t>::destroyAll() in main.cpp.o
+      QStringView::size() const::'lambda'()::operator()() const in main.cpp.o
+      QArrayDataPointer<char16_t>::data() const::'lambda'()::operator()() const in main.cpp.o
+      QString::size() const::'lambda'()::operator()() const in main.cpp.o
+      ...
+  "QArrayData::deallocate(QArrayData*, long long, long long)", referenced from:
+      QTypedArrayData<char16_t>::deallocate(QArrayData*) in main.cpp.o
+  "QMetaObject::Connection::~Connection()", referenced from:
+      _main in main.cpp.o
+  "QPushButton::QPushButton(QString const&, QWidget*)", referenced from:
+      _main in main.cpp.o
+  "QTextStream::operator<<(char)", referenced from:
+      QDebug::maybeSpace() in main.cpp.o
+  "QApplication::exec()", referenced from:
+      _main in main.cpp.o
+  "QApplication::QApplication(int&, char**, int)", referenced from:
+      _main in main.cpp.o
+  "QApplication::~QApplication()", referenced from:
+      _main in main.cpp.o
+      _main in main.cpp.o
+  "QAbstractButton::staticMetaObject", referenced from:
+      QMetaObject::Connection QObject::connect<void (QAbstractButton::*)(bool), main::$_0>(QtPrivate::FunctionPointer<void (QAbstractButton::*)(bool)>::Object const*, void (QAbstractButton::*)(bool), QtPrivate::ContextTypeForFunctor<main::$_0, void>::ContextType const*, main::$_0&&, Qt::ConnectionType) in main.cpp.o
+  "QAbstractButton::click()", referenced from:
+      main::$_1::operator()() const in main.cpp.o
+  "QAbstractButton::clicked(bool)", referenced from:
+      _main in main.cpp.o
+  "QCoreApplication::exit(int)", referenced from:
+      main::$_2::operator()() const in main.cpp.o
+      main::$_3::operator()() const in main.cpp.o
+  "QDir::QDir(QString const&)", referenced from:
+      main::$_2::operator()() const in main.cpp.o
+  "QDir::~QDir()", referenced from:
+      main::$_2::operator()() const in main.cpp.o
+      main::$_2::operator()() const in main.cpp.o
+  "QDebug::putString(QChar const*, unsigned long)", referenced from:
+      QDebug::operator<<(QString const&) in main.cpp.o
+  "QDebug::~QDebug()", referenced from:
+      main::$_2::operator()() const in main.cpp.o
+      main::$_2::operator()() const in main.cpp.o
+      main::$_2::operator()() const in main.cpp.o
+      main::$_2::operator()() const in main.cpp.o
+  "QImage::~QImage()", referenced from:
+      main::$_2::operator()() const in main.cpp.o
+      main::$_2::operator()() const in main.cpp.o
+  "QTimer::singleShotImpl(std::__1::chrono::duration<long long, std::__1::ratio<1l, 1000000000l>>, Qt::TimerType, QObject const*, QtPrivate::QSlotObjectBase*)", referenced from:
+      void QTimer::singleShot<int, main::$_1>(int, Qt::TimerType, QtPrivate::ContextTypeForFunctor<main::$_1, void>::ContextType const*, main::$_1&&) in main.cpp.o
+      void QTimer::singleShot<int, main::$_2>(int, Qt::TimerType, QtPrivate::ContextTypeForFunctor<main::$_2, void>::ContextType const*, main::$_2&&) in main.cpp.o
+      void QTimer::singleShot<int, main::$_3>(int, Qt::TimerType, QtPrivate::ContextTypeForFunctor<main::$_3, void>::ContextType const*, main::$_3&&) in main.cpp.o
+  "QObject::connectImpl(QObject const*, void**, QObject const*, void**, QtPrivate::QSlotObjectBase*, Qt::ConnectionType, int const*, QMetaObject const*)", referenced from:
+      QMetaObject::Connection QObject::connect<void (QAbstractButton::*)(bool), main::$_0>(QtPrivate::FunctionPointer<void (QAbstractButton::*)(bool)>::Object const*, void (QAbstractButton::*)(bool), QtPrivate::ContextTypeForFunctor<main::$_0, void>::ContextType const*, main::$_0&&, Qt::ConnectionType) in main.cpp.o
+  "QPixmap::~QPixmap()", referenced from:
+      main::$_2::operator()() const in main.cpp.o
+      main::$_2::operator()() const in main.cpp.o
+  "QString::_empty", referenced from:
+      QString::data() const in main.cpp.o
+  "QString::fromUtf8(QByteArrayView)", referenced from:
+      QString::QString(char const*) in main.cpp.o
+  "QWidget::setGeometry(QRect const&)", referenced from:
+      QWidget::setGeometry(int, int, int, int) in main.cpp.o
+  "QWidget::setWindowTitle(QString const&)", referenced from:
+      _main in main.cpp.o
+      main::$_0::operator()() const in main.cpp.o
+  "QWidget::grab(QRect const&)", referenced from:
+      main::$_2::operator()() const in main.cpp.o
+  "QWidget::show()", referenced from:
+      _main in main.cpp.o
+  "QWidget::resize(QSize const&)", referenced from:
+      QWidget::resize(int, int) in main.cpp.o
+  "QWidget::QWidget(QWidget*, QFlags<Qt::WindowType>)", referenced from:
+      _main in main.cpp.o
+  "QWidget::~QWidget()", referenced from:
+      _main in main.cpp.o
+      _main in main.cpp.o
+  "QtPrivate::equalStrings(QStringView, QStringView)", referenced from:
+      comparesEqual(QStringView const&, QStringView const&) in main.cpp.o
+  "QMessageLogger::debug() const", referenced from:
+      main::$_2::operator()() const in main.cpp.o
+      main::$_2::operator()() const in main.cpp.o
+  "QDir::mkpath(QString const&, std::__1::optional<QFlags<QFileDevice::Permission>>) const", referenced from:
+      main::$_2::operator()() const in main.cpp.o
+  "QImage::save(QString const&, char const*, int) const", referenced from:
+      main::$_2::operator()() const in main.cpp.o
+  "QImage::width() const", referenced from:
+      main::$_2::operator()() const in main.cpp.o
+      main::$_2::operator()() const in main.cpp.o
+  "QImage::height() const", referenced from:
+      main::$_2::operator()() const in main.cpp.o
+  "QPixmap::toImage() const", referenced from:
+      main::$_2::operator()() const in main.cpp.o
+  "QString::arg_impl(QAnyStringView, int, QChar) const", referenced from:
+      QString QString::arg<QString, true>(QString const&, int, QChar) const in main.cpp.o
+      QString QString::arg<char [5], true>(char const (&) [5], int, QChar) const in main.cpp.o
+      QString QString::arg<char const*, true>(char const* const&, int, QChar) const in main.cpp.o
+  "QString::arg_impl(long long, int, int, QChar) const", referenced from:
+      QString QString::arg<int, true>(int, int, int, QChar) const in main.cpp.o
+  "QWidget::windowTitle() const", referenced from:
+      main::$_2::operator()() const in main.cpp.o
+      main::$_2::operator()() const in main.cpp.o
+  "_qt_version_tag_6_12", referenced from:
+      _qt_version_tag_6_12_use in main.cpp.o
+ld: symbol(s) not found for architecture arm64
+clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+make[2]: *** [first_window] Error 1
+make[1]: *** [CMakeFiles/first_window.dir/all] Error 2
+make: *** [all] Error 2

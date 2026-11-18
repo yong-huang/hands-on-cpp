@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "菱形继承两版内存布局：两份数据 vs 一份共享",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "legend": { "mode": "hidden" }
+  },
+  "components": [
+    { "id": "d", "type": "frontend", "label": "D 实例", "sublabel": "sizeof = 16", "tag": "非虚菱形", "pos": [110, 90], "size": [180, 58] },
+    { "id": "ba", "type": "database", "label": "B::A 子对象", "sublabel": "a_member = 1", "pos": [420, 60], "size": [180, 58] },
+    { "id": "ca", "type": "database", "label": "C::A 子对象", "sublabel": "a_member = 2", "tag": "二义性来源", "pos": [420, 180], "size": [180, 58] },
+    { "id": "vd", "type": "frontend", "label": "VD 实例", "sublabel": "sizeof = 24", "tag": "虚继承", "pos": [110, 350], "size": [180, 58] },
+    { "id": "vbl", "type": "database", "label": "VB 定位信息", "sublabel": "记录 A 在哪", "pos": [420, 320], "size": [180, 58] },
+    { "id": "vcl", "type": "database", "label": "VC 定位信息", "sublabel": "记录 A 在哪", "pos": [420, 430], "size": [180, 58] },
+    { "id": "sa", "type": "database", "label": "共享 A 子对象", "sublabel": "a_member 唯一一份", "tag": "B/C 路径都落在它", "pos": [720, 375], "size": [190, 58] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "非虚：数据内嵌（两份）", "wraps": ["d", "ba", "ca"], "pad": 18 },
+    { "kind": "region", "label": "虚继承：定位 + 共享（一份）", "wraps": ["vd", "vbl", "vcl", "sa"], "pad": 18 }
+  ],
+  "connections": [
+    { "from": "d", "to": "ba", "label": "内嵌一份完整 A" },
+    { "from": "d", "to": "ca", "label": "又内嵌一份", "variant": "security" },
+    { "from": "vd", "to": "vbl", "label": "虚继承" },
+    { "from": "vd", "to": "vcl", "label": "虚继承" },
+    { "from": "vbl", "to": "sa", "label": "经定位访问", "variant": "emphasis" },
+    { "from": "vcl", "to": "sa", "label": "经定位访问", "variant": "emphasis" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "实测 sizeof（arm64）", "items": ["D = 16：两份 A 各 8 字节", "VD = 24：一份 A 8 + 两个定位块 —— 虚继承不是免费的", "多重的代价在数据二义，虚继承的代价在定位开销"] },
+    { "dot": "rose", "title": "指针调整（多重继承）", "items": ["Multi* 转 Base1* 同址，转 Base2* 偏移 +8", "偏移 = sizeof(Base1)，转换处完成地址算术", "虚基指针同理但指向共享子对象，偏移运行期确定"] },
+    { "dot": "emerald", "title": "EBO 空基类优化", "items": ["继承空类：AsBase = 8（零开销）", "作成员：AsMember = 16（1 + 填充 + 8）", "C++20 [[no_unique_address]] 让成员也压缩到 8"] }
+  ]
+}

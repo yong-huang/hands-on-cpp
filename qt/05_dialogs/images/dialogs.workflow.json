@@ -1,0 +1,41 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": { "title": "对话框的打开方式：自定义双路径与标准对话框口径", "quality_profile": "showcase", "locale": "zh-CN" },
+  "lanes": [
+    { "id": "input", "label": "输入注入" },
+    { "id": "custom", "label": "自定义查找对话框" },
+    { "id": "std", "label": "标准对话框" }
+  ],
+  "phases": [
+    { "id": "in", "label": "程序化输入", "fromCol": 0, "toCol": 0 },
+    { "id": "path", "label": "accept 路径", "fromCol": 1, "toCol": 3, "variant": "emphasis" },
+    { "id": "effect", "label": "父窗口生效", "fromCol": 4, "toCol": 5 }
+  ],
+  "mainPath": ["input", "okb", "emit", "accept", "highlight"],
+  "nodes": [
+    { "id": "input", "lane": "input", "col": 0, "type": "frontend", "label": "查找词注入", "sublabel": "setText 程序化" },
+    { "id": "okb", "lane": "custom", "col": 1, "type": "backend", "label": "点击查找", "sublabel": "okButton click" },
+    { "id": "emit", "lane": "custom", "col": 2, "type": "messagebus", "label": "信号回传", "sublabel": "findRequested", "tag": "数据随信号走" },
+    { "id": "accept", "lane": "custom", "col": 3, "type": "backend", "label": "accept 关闭", "sublabel": "result=Accepted" },
+    { "id": "highlight", "lane": "custom", "col": 4, "type": "external", "label": "父窗高亮", "sublabel": "find 命中选中" },
+    { "id": "color", "lane": "std", "col": 3, "type": "backend", "label": "颜色实例化", "sublabel": "实例化+accept" },
+    { "id": "static", "lane": "std", "col": 4, "type": "backend", "label": "静态方法", "sublabel": "exec 阻塞", "tag": "offscreen 禁用" }
+  ],
+  "edges": [
+    { "from": "input", "to": "okb", "label": "注入后点击" },
+    { "from": "okb", "to": "emit", "label": "accepted 触发", "variant": "emphasis" },
+    { "from": "emit", "to": "accept", "label": "回传后关闭" },
+    { "from": "accept", "to": "highlight", "label": "父窗口处理", "variant": "emphasis" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "accept / reject 双路径", "items": [
+      "查找键走 accepted：先 emit 数据信号，再 accept() 关闭",
+      "取消键走 rejected：result()==Rejected，父窗口不消费数据",
+      "两条路径的 result 都可断言，QSignalSpy 抓信号参数" ] },
+    { "dot": "rose", "title": "标准对话框口径", "items": [
+      "静态 getColor/getText 会 exec 阻塞等真人点击，offscreen 必挂",
+      "实例化 + setCurrentColor + accept 是零点击验收路径",
+      "菜单四个标准入口本实验只登记不弹出，防误触阻塞" ] }
+  ]
+}

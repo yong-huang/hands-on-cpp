@@ -1,0 +1,4 @@
+operator[]（release 默认）：零检查，越界=未定义行为，崩点可近可远
+_GLIBCXX_ASSERTIONS：轻量断言，operator[]/at 前沿检查，越界当场 abort（消息含下标）
+.at()：永远检查，越界抛 std::out_of_range 异常（可捕获）
+debug 能跑 release 崩的经典现象：debug 构建常带断言，release 裸奔

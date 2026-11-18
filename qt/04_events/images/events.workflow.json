@@ -1,0 +1,157 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "一次按键的事件旅程：分发链与两条出口",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "src",
+      "label": "输入源"
+    },
+    {
+      "id": "dispatch",
+      "label": "分发链"
+    },
+    {
+      "id": "exit",
+      "label": "出口"
+    }
+  ],
+  "phases": [
+    {
+      "id": "input",
+      "label": "事件产生",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "route",
+      "label": "过滤与旁路",
+      "fromCol": 1,
+      "toCol": 2,
+      "variant": "emphasis"
+    },
+    {
+      "id": "out",
+      "label": "出口行为",
+      "fromCol": 3,
+      "toCol": 4
+    }
+  ],
+  "mainPath": [
+    "src",
+    "notify",
+    "filter",
+    "handler",
+    "result"
+  ],
+  "nodes": [
+    {
+      "id": "src",
+      "lane": "src",
+      "col": 0,
+      "type": "frontend",
+      "label": "键盘鼠标",
+      "sublabel": "QTest 合成"
+    },
+    {
+      "id": "notify",
+      "lane": "dispatch",
+      "col": 1,
+      "type": "backend",
+      "label": "notify 分发",
+      "sublabel": "逐层通知"
+    },
+    {
+      "id": "filter",
+      "lane": "dispatch",
+      "col": 2,
+      "type": "messagebus",
+      "label": "eventFilter",
+      "sublabel": "Tab 改四空格",
+      "tag": "true 即拦截"
+    },
+    {
+      "id": "scmap",
+      "lane": "src",
+      "col": 2,
+      "type": "backend",
+      "label": "快捷键旁路",
+      "sublabel": "QShortcutMap",
+      "tag": "不进控件"
+    },
+    {
+      "id": "handler",
+      "lane": "dispatch",
+      "col": 3,
+      "type": "backend",
+      "label": "控件默认处理",
+      "sublabel": "焦点移交等"
+    },
+    {
+      "id": "result",
+      "lane": "exit",
+      "col": 4,
+      "type": "external",
+      "label": "QTextEdit",
+      "sublabel": "四空格 + 日志"
+    }
+  ],
+  "edges": [
+    {
+      "from": "src",
+      "to": "notify",
+      "label": "sendEvent"
+    },
+    {
+      "from": "notify",
+      "to": "filter",
+      "label": "先过过滤器",
+      "variant": "emphasis"
+    },
+    {
+      "from": "filter",
+      "to": "handler",
+      "label": "false 放行"
+    },
+    {
+      "from": "filter",
+      "to": "result",
+      "label": "true 吃掉",
+      "variant": "emphasis"
+    },
+    {
+      "from": "scmap",
+      "to": "result",
+      "label": "Ctrl+S 直达"
+    },
+    {
+      "from": "handler",
+      "to": "result",
+      "label": "事件落定"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "eventFilter 两问",
+      "items": [
+        "过滤的是谁的事件：installEventFilter 装在文本框上，只看它",
+        "返回什么：true 吃掉事件不再传播；false 放行走默认处理",
+        "日志与改写可在同一次过滤里完成（Tab 既记录又改写）"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "offscreen 合成事件口径",
+      "items": [
+        "QTest 直接 sendEvent 到控件，不经过窗口系统",
+        "QShortcut 在分发链早段匹配，Ctrl+S 不依赖焦点",
+        "closeEvent 用 ignore() 拦截关闭，钩子注入答案避免 exec 阻塞"
+      ]
+    }
+  ]
+}

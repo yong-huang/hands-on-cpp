@@ -1,0 +1,5 @@
+# Hashes of file build rules.
+74a1a6703d69905df074ed0d7bccd4f7 CMakeFiles/painter_demo_autogen
+74a1a6703d69905df074ed0d7bccd4f7 CMakeFiles/test_canvas_autogen
+8583d2900a04287822515a55fd48754a painter_demo_autogen/timestamp
+9e7de4b7fd50e14155358f802b381b65 test_canvas_autogen/timestamp

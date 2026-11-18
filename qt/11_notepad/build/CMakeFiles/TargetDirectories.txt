@@ -1,0 +1,9 @@
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/CMakeFiles/notepad_demo.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/CMakeFiles/test_notepad.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/CMakeFiles/test.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/CMakeFiles/edit_cache.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/CMakeFiles/rebuild_cache.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/CMakeFiles/notepad_demo_autogen_timestamp_deps.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/CMakeFiles/notepad_demo_autogen.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/CMakeFiles/test_notepad_autogen_timestamp_deps.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/CMakeFiles/test_notepad_autogen.dir

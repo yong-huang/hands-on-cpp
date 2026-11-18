@@ -1,0 +1,187 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "栈溢出双对照：同一程序，两种栈配额，8 倍深度差",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "lane8k",
+      "label": "默认栈 8192KB"
+    },
+    {
+      "id": "lane1k",
+      "label": "ulimit -s 1024（1MB）"
+    },
+    {
+      "id": "lanelog",
+      "label": "测量与结论"
+    }
+  ],
+  "phases": [
+    {
+      "id": "crash",
+      "label": "真实崩溃",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "measure",
+      "label": "深度对照",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "frontier",
+      "label": "栈前沿测量",
+      "fromCol": 4,
+      "toCol": 5
+    }
+  ],
+  "mainPath": [
+    "run8k",
+    "core8k",
+    "depth8k",
+    "ratio",
+    "frontier",
+    "verdict"
+  ],
+  "nodes": [
+    {
+      "id": "run8k",
+      "lane": "lane8k",
+      "col": 0,
+      "type": "frontend",
+      "label": "recurse_deep",
+      "sublabel": "每帧 256B buf",
+      "width": 112
+    },
+    {
+      "id": "core8k",
+      "lane": "lane8k",
+      "col": 1,
+      "type": "database",
+      "label": "core 8.2M",
+      "sublabel": "栈用多大 core 多大",
+      "width": 112
+    },
+    {
+      "id": "run1k",
+      "lane": "lane1k",
+      "col": 0,
+      "type": "frontend",
+      "label": "recurse_deep",
+      "sublabel": "同一二进制",
+      "width": 112
+    },
+    {
+      "id": "core1k",
+      "lane": "lane1k",
+      "col": 1,
+      "type": "database",
+      "label": "core 1.2M",
+      "sublabel": "1MB 栈的坟场",
+      "width": 112
+    },
+    {
+      "id": "depth8k",
+      "lane": "lanelog",
+      "col": 2,
+      "type": "backend",
+      "label": "bt 数帧 27580",
+      "sublabel": "递归深度下界",
+      "width": 120
+    },
+    {
+      "id": "ratio",
+      "lane": "lanelog",
+      "col": 3,
+      "type": "backend",
+      "label": "对照 3436 帧",
+      "sublabel": "深度比 ≈ 配额比 = 8",
+      "tag": "深度对照成立",
+      "width": 124
+    },
+    {
+      "id": "frontier",
+      "lane": "lanelog",
+      "col": 4,
+      "type": "backend",
+      "label": "sp − si_addr",
+      "sublabel": "差 < 一帧(304B)：栈前沿",
+      "width": 120
+    },
+    {
+      "id": "verdict",
+      "lane": "lanelog",
+      "col": 5,
+      "type": "external",
+      "label": "定性结论",
+      "sublabel": "崩在最深帧：新帧越守护页",
+      "width": 132
+    }
+  ],
+  "edges": [
+    {
+      "from": "run8k",
+      "to": "core8k",
+      "label": "SIGSEGV"
+    },
+    {
+      "from": "run1k",
+      "to": "core1k",
+      "label": "SIGSEGV"
+    },
+    {
+      "from": "core8k",
+      "to": "depth8k",
+      "label": "数帧"
+    },
+    {
+      "from": "core1k",
+      "to": "ratio",
+      "label": "数帧",
+      "route": "bottom-channel"
+    },
+    {
+      "from": "depth8k",
+      "to": "ratio",
+      "label": "8 倍差",
+      "variant": "emphasis"
+    },
+    {
+      "from": "ratio",
+      "to": "frontier",
+      "label": "取最深帧测量"
+    },
+    {
+      "from": "frontier",
+      "to": "verdict",
+      "label": "前沿即崩点",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "为什么崩在最深那帧",
+      "items": [
+        "栈向下生长：每次调用把 sp 往低处挪一个帧",
+        "栈底有守护页（不可访问）：越过即 SIGSEGV",
+        "#0 的参数读不出——它已落在守护页之外（退一层 frame 1 可读）"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "两份 core 的教学对照",
+      "items": [
+        "core 大小 ≈ 栈实际用量：8.2M vs 1.2M",
+        "深度比 ≈ 配额比（27580 vs 3436，约 8 倍）",
+        "生产意义：线程栈配额（pthread_attr_setstacksize）同理可测"
+      ]
+    }
+  ]
+}

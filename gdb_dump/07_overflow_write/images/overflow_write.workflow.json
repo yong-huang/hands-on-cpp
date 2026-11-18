@@ -1,0 +1,169 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "越界写三案：崩溃点 ≠ 案发现场",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "laneA",
+      "label": "案 A · 金丝雀（无保护器）"
+    },
+    {
+      "id": "laneB",
+      "label": "案 B · 替死鬼（无保护器）"
+    },
+    {
+      "id": "laneCR",
+      "label": "案 C · 保护器 → 结论"
+    }
+  ],
+  "phases": [
+    {
+      "id": "crash",
+      "label": "真实崩溃",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "evidence",
+      "label": "core 取证",
+      "fromCol": 1,
+      "toCol": 1
+    },
+    {
+      "id": "conclude",
+      "label": "两层结论",
+      "fromCol": 2,
+      "toCol": 2,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "runB",
+    "coreB",
+    "report"
+  ],
+  "nodes": [
+    {
+      "id": "runA",
+      "lane": "laneA",
+      "col": 0,
+      "type": "frontend",
+      "label": "guard_canary",
+      "sublabel": "for i<=n：arr[4] 越界",
+      "width": 120
+    },
+    {
+      "id": "coreA",
+      "lane": "laneA",
+      "col": 1,
+      "type": "database",
+      "label": "崩在检测点 :12",
+      "sublabel": "guard = 40（脏值=arr[4]落笔）",
+      "width": 132
+    },
+    {
+      "id": "runB",
+      "lane": "laneB",
+      "col": 0,
+      "type": "frontend",
+      "label": "sink_shooter",
+      "sublabel": "越界写坏下游指针",
+      "width": 120
+    },
+    {
+      "id": "coreB",
+      "lane": "laneB",
+      "col": 1,
+      "type": "database",
+      "label": "崩在 sink :7",
+      "sublabel": "p=0x5a5a…签名 · &arr[4]=&p 同址",
+      "tag": "路过型崩溃",
+      "width": 136
+    },
+    {
+      "id": "runC",
+      "lane": "laneCR",
+      "col": 0,
+      "type": "frontend",
+      "label": "guard_protected",
+      "sublabel": "同一源码，默认编译",
+      "width": 124
+    },
+    {
+      "id": "coreC",
+      "lane": "laneCR",
+      "col": 1,
+      "type": "database",
+      "label": "SIGABRT 134",
+      "sublabel": "__stack_chk_fail 链",
+      "tag": "stack smashing",
+      "width": 124
+    },
+    {
+      "id": "report",
+      "lane": "laneCR",
+      "col": 2,
+      "type": "external",
+      "label": "两层结论",
+      "sublabel": "崩溃点 bt #0 · 案发行脏值回指",
+      "width": 136
+    }
+  ],
+  "edges": [
+    {
+      "from": "runA",
+      "to": "coreA",
+      "label": "SIGSEGV 139"
+    },
+    {
+      "from": "runB",
+      "to": "coreB",
+      "label": "SIGSEGV 139"
+    },
+    {
+      "from": "runC",
+      "to": "coreC",
+      "label": "SIGABRT"
+    },
+    {
+      "from": "coreA",
+      "to": "report",
+      "label": "脏值指认"
+    },
+    {
+      "from": "coreB",
+      "to": "report",
+      "label": "签名回指",
+      "variant": "emphasis"
+    },
+    {
+      "from": "coreC",
+      "to": "report",
+      "label": "防线拦截"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "脏值签名法（案 B 的证据链）",
+      "items": [
+        "越界写故意填 0x5a5a5a5a 签名值",
+        "谁的槽位出现签名，谁就被踩——bt #0 的 p、frame 1 的 p 全是签名",
+        "&arr[4] 与 &p 打印出同一地址：越界槽位就是指针槽位的实锤"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "两层结论的读法",
+      "items": [
+        "崩溃点：bt #0 所在行（检测点 / 下游函数 / 保护器拦截）",
+        "案发现场：脏值能回指的写入行（for 循环的 arr[i]）",
+        "修复落在案发行——只改崩溃行，病根不动"
+      ]
+    }
+  ]
+}

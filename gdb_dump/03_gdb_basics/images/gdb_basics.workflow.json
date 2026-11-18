@@ -1,0 +1,163 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "gdb -batch 断案流水线：一条命令链提取四要素",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "input",
+      "label": "输入"
+    },
+    {
+      "id": "chain",
+      "label": "gdb -batch 命令链"
+    },
+    {
+      "id": "output",
+      "label": "输出"
+    }
+  ],
+  "phases": [
+    {
+      "id": "open",
+      "label": "打开现场",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "walk",
+      "label": "定位与取证",
+      "fromCol": 1,
+      "toCol": 3
+    },
+    {
+      "id": "verify",
+      "label": "交叉验证",
+      "fromCol": 4,
+      "toCol": 4
+    },
+    {
+      "id": "report",
+      "label": "四要素报告",
+      "fromCol": 5,
+      "toCol": 5,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "corefile",
+    "bt",
+    "frame",
+    "args",
+    "rest",
+    "report"
+  ],
+  "nodes": [
+    {
+      "id": "corefile",
+      "lane": "input",
+      "col": 0,
+      "type": "database",
+      "label": "core ×3 + 二进制",
+      "sublabel": "core 供现场 · -g -O0 供符号",
+      "width": 132
+    },
+    {
+      "id": "bt",
+      "lane": "chain",
+      "col": 1,
+      "type": "backend",
+      "label": "看调用栈",
+      "sublabel": "bt 6 限深防刷屏",
+      "width": 112
+    },
+    {
+      "id": "frame",
+      "lane": "chain",
+      "col": 2,
+      "type": "backend",
+      "label": "切帧",
+      "sublabel": "崩溃帧读不出就退一层",
+      "width": 116
+    },
+    {
+      "id": "args",
+      "lane": "chain",
+      "col": 3,
+      "type": "backend",
+      "label": "看数据",
+      "sublabel": "info args · print",
+      "width": 116
+    },
+    {
+      "id": "rest",
+      "lane": "chain",
+      "col": 4,
+      "type": "backend",
+      "label": "寄存器/源码/符号",
+      "sublabel": "三张旁证交叉验证",
+      "tag": "info registers · list",
+      "width": 128
+    },
+    {
+      "id": "report",
+      "lane": "output",
+      "col": 5,
+      "type": "external",
+      "label": "四要素报告",
+      "sublabel": "信号/函数/行号/变量",
+      "width": 120
+    }
+  ],
+  "edges": [
+    {
+      "from": "corefile",
+      "to": "bt",
+      "label": "打开现场"
+    },
+    {
+      "from": "bt",
+      "to": "frame",
+      "label": "选定层"
+    },
+    {
+      "from": "frame",
+      "to": "args",
+      "label": "读参数"
+    },
+    {
+      "from": "args",
+      "to": "rest",
+      "label": "旁证"
+    },
+    {
+      "from": "rest",
+      "to": "report",
+      "label": "汇总",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "一条命令链的构成（-ex 按序执行）",
+      "items": [
+        "-q 关横幅：输出要被 grep 断言",
+        "前一条命令改变上下文：frame 1 之后 info args 读的是 #1 帧",
+        "batch 结束自动退出，适合 CI 无人值守"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "三条链各盯一个变量",
+      "items": [
+        "demo_null：flag = 0x0，NULL 直接写在参数里",
+        "demo_stack：n 在 #1 帧——崩溃帧的栈已耗尽到守护页",
+        "demo_uninit：p = 0xff00000000，栈上遗留字节（值不可信）"
+      ]
+    }
+  ]
+}

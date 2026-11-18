@@ -1,0 +1,186 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "core dump 去向决策链：do_coredump 与 core_pattern",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "kernel",
+      "label": "Linux 内核"
+    },
+    {
+      "id": "disk",
+      "label": "磁盘"
+    },
+    {
+      "id": "userspace",
+      "label": "用户态 handler"
+    }
+  ],
+  "phases": [
+    {
+      "id": "crash",
+      "label": "崩溃与决策",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "route",
+      "label": "去向分发",
+      "fromCol": 2,
+      "toCol": 2
+    },
+    {
+      "id": "write",
+      "label": "落盘",
+      "fromCol": 3,
+      "toCol": 4
+    },
+    {
+      "id": "inspect",
+      "label": "事后解剖",
+      "fromCol": 5,
+      "toCol": 5,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "sigsegv",
+    "do_coredump",
+    "pattern",
+    "filecore",
+    "corefile",
+    "inspect"
+  ],
+  "nodes": [
+    {
+      "id": "sigsegv",
+      "lane": "kernel",
+      "col": 0,
+      "type": "backend",
+      "label": "SIGSEGV",
+      "sublabel": "进程死亡瞬间",
+      "width": 104
+    },
+    {
+      "id": "do_coredump",
+      "lane": "kernel",
+      "col": 1,
+      "type": "backend",
+      "label": "do_coredump",
+      "sublabel": "过三道闸门再拍现场",
+      "width": 124
+    },
+    {
+      "id": "pattern",
+      "lane": "kernel",
+      "col": 2,
+      "type": "messagebus",
+      "label": "core_pattern",
+      "sublabel": "全局内核参数 · 唯一去向开关",
+      "tag": "%e %p %s %t",
+      "width": 128
+    },
+    {
+      "id": "filecore",
+      "lane": "disk",
+      "col": 3,
+      "type": "database",
+      "label": "core.%e.%p",
+      "sublabel": "文件模板：内核实时展开命名",
+      "width": 124
+    },
+    {
+      "id": "pipehandler",
+      "lane": "userspace",
+      "col": 3,
+      "type": "external",
+      "label": "|save-core.sh",
+      "sublabel": "stdin 喂字节流，argv 收占位符",
+      "tag": "容器内被拒",
+      "width": 124
+    },
+    {
+      "id": "corefile",
+      "lane": "disk",
+      "col": 4,
+      "type": "database",
+      "label": "core 文件",
+      "sublabel": "ELF 容器 + notes 区",
+      "width": 116
+    },
+    {
+      "id": "inspect",
+      "lane": "disk",
+      "col": 5,
+      "type": "frontend",
+      "label": "readelf -n / gdb",
+      "sublabel": "不靠源码读出基本事实",
+      "tag": "NT_PRSTATUS ×2",
+      "width": 132
+    }
+  ],
+  "edges": [
+    {
+      "from": "sigsegv",
+      "to": "do_coredump",
+      "label": "触发转储"
+    },
+    {
+      "from": "do_coredump",
+      "to": "pattern",
+      "label": "查去向"
+    },
+    {
+      "from": "pattern",
+      "to": "filecore",
+      "label": "写盘"
+    },
+    {
+      "from": "pattern",
+      "to": "pipehandler",
+      "label": "改走管道",
+      "role": "branch"
+    },
+    {
+      "from": "filecore",
+      "to": "corefile",
+      "label": "落盘"
+    },
+    {
+      "from": "pipehandler",
+      "to": "corefile",
+      "label": "handler 归档",
+      "role": "branch"
+    },
+    {
+      "from": "corefile",
+      "to": "inspect",
+      "label": "打开现场",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "notes 区里有什么（readelf -n 的真实输出）",
+      "items": [
+        "NT_PRSTATUS：每线程一份，pr_reg = 通用寄存器快照（gdb info registers 的数据源）",
+        "NT_SIGINFO：死亡证明 —— si_signo=11、si_addr=0x0",
+        "NT_PRPSINFO / NT_FILE / NT_AUXV：进程名片、文件映射表、启动参数"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "core 消失的常见原因（本实验亲眼所见一条）",
+      "items": [
+        "core_pattern 被管道 handler 接管：systemd-coredump / apport，不再有 ./core 文件",
+        "容器 namespace 里内核拒绝管道 handler：core_pattern 管道 helper 只认初始 namespace，dmesg 可见拒绝日志",
+        "ulimit -c 为 0；落盘磁盘满或目录无写权限"
+      ]
+    }
+  ]
+}

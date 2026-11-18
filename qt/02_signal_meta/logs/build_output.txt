@@ -1,0 +1,10 @@
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/02_signal_meta/build
+[  0%] Built target signal_meta_demo_autogen_timestamp_deps
+[ 12%] Built target signal_meta_demo_autogen
+[ 50%] Built target signal_meta_demo
+[ 50%] Built target test_temperature_autogen_timestamp_deps
+[ 62%] Built target test_temperature_autogen
+[100%] Built target test_temperature

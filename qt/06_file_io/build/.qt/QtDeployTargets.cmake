@@ -1,0 +1,5 @@
+set(__QT_DEPLOY_TARGETS "file_io_demo;test_file_io")
+set(__QT_DEPLOY_TARGET_file_io_demo_FILE /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/06_file_io/build/file_io_demo)
+set(__QT_DEPLOY_TARGET_file_io_demo_TYPE EXECUTABLE)
+set(__QT_DEPLOY_TARGET_test_file_io_FILE /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/06_file_io/build/test_file_io)
+set(__QT_DEPLOY_TARGET_test_file_io_TYPE EXECUTABLE)

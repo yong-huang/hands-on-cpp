@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "四种 cast 的检查强度梯度：从运行期 RTTI 到纯位重解释",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "components": [
+    {
+      "id": "dyn",
+      "type": "security",
+      "label": "dynamic_cast",
+      "sublabel": "运行期查 RTTI，失败 nullptr / bad_cast",
+      "tag": "检查最强",
+      "pos": [
+        110,
+        60
+      ],
+      "size": [
+        260,
+        62
+      ]
+    },
+    {
+      "id": "stat",
+      "type": "backend",
+      "label": "static_cast",
+      "sublabel": "编译期良性转换，下行靠自律",
+      "pos": [
+        110,
+        220
+      ],
+      "size": [
+        260,
+        62
+      ]
+    },
+    {
+      "id": "cst",
+      "type": "backend",
+      "label": "const_cast",
+      "sublabel": "去 const 标签；写真 const = UB",
+      "tag": "实测两路读数 20/99",
+      "pos": [
+        110,
+        380
+      ],
+      "size": [
+        260,
+        62
+      ]
+    },
+    {
+      "id": "rcast",
+      "type": "backend",
+      "label": "reinterpret_cast",
+      "sublabel": "纯位重解释，无检查无转换",
+      "pos": [
+        110,
+        540
+      ],
+      "size": [
+        260,
+        62
+      ]
+    },
+    {
+      "id": "cstyle",
+      "type": "security",
+      "label": "(T)x C 风格",
+      "sublabel": "四者全能做，抹掉意图",
+      "tag": "禁用",
+      "pos": [
+        110,
+        700
+      ],
+      "size": [
+        260,
+        62
+      ]
+    },
+    {
+      "id": "rtti",
+      "type": "database",
+      "label": "RTTI 挂在虚表旁",
+      "sublabel": "无虚函数 → 无 RTTI",
+      "pos": [
+        700,
+        60
+      ],
+      "size": [
+        260,
+        62
+      ]
+    },
+    {
+      "id": "nonpoly",
+      "type": "database",
+      "label": "实测：not polymorphic",
+      "sublabel": "无虚类 dynamic_cast 编译拒绝",
+      "pos": [
+        700,
+        220
+      ],
+      "size": [
+        260,
+        62
+      ]
+    },
+    {
+      "id": "ub",
+      "type": "database",
+      "label": "实测 UB 现场",
+      "sublabel": "直接读 20 / 指针读 99",
+      "tag": "同一变量两个读数",
+      "pos": [
+        700,
+        380
+      ],
+      "size": [
+        260,
+        62
+      ]
+    },
+    {
+      "id": "paths",
+      "type": "database",
+      "label": "两条失败路径",
+      "sublabel": "指针版 nullptr · 引用版 bad_cast",
+      "pos": [
+        700,
+        540
+      ],
+      "size": [
+        260,
+        62
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "具名转换（意图可读）",
+      "wraps": [
+        "dyn",
+        "stat",
+        "cst",
+        "rcast"
+      ],
+      "pad": 18
+    },
+    {
+      "kind": "region",
+      "label": "实测证据",
+      "wraps": [
+        "rtti",
+        "nonpoly",
+        "ub",
+        "paths"
+      ],
+      "pad": 18
+    }
+  ],
+  "connections": [
+    {
+      "from": "dyn",
+      "to": "rtti",
+      "label": "机制依赖"
+    },
+    {
+      "from": "rtti",
+      "to": "nonpoly"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "选型口诀",
+      "items": [
+        "上行/良性：static_cast",
+        "多态下行：dynamic_cast（要虚函数）",
+        "去标签：const_cast；位重解释：reinterpret_cast"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "C 风格 (T)x 为什么禁用",
+      "items": [
+        "static/const/reinterpret 都替你做，看不出意图",
+        "不检查 dynamic_cast 该查的运行期类型",
+        "搜索 (T)x 时无法 grep 定位——具名 cast 可检索"
+      ]
+    }
+  ]
+}

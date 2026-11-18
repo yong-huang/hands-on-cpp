@@ -1,0 +1,14 @@
+# 实验中间产物（各实验脚本生成，跑脚本即可重建）
+core/*/build/
+core/*/logs/
+core/*/*/build/
+core/*/*/logs/
+# gdb 实验的崩溃产物（run.sh 可重建）
+gdb_dump/*/crash
+gdb_dump/*/core
+gdb_dump/*/core.*
+gdb_dump/*/cores/
+gdb_dump/*/cores_dump/
+
+.DS_Store
+gdb_dump/*/build/

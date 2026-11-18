@@ -1,0 +1,3 @@
+qt.qpa.fonts: Populating font family aliases took 60 ms. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost. 
+assert title: 'clicked 1 times' -> PASS
+assert grab: 480x320 saved=true

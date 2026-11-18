@@ -1,0 +1,203 @@
+# 04 · 空指针与 NULL 偏移：从故障地址给崩溃定性
+
+> 拿到一份 SIGSEGV（信号 11，"段错误"的正式信号名）core——core 文件是内核在进程崩溃瞬间把内存现场存盘得到的转储文件——断案的第一问不是"哪行崩的"（bt，即 backtrace 堆栈回溯命令，早就给了），而是"**踩的是个什么地址**"：地址的"长相"直接指认崩溃家族。
+>
+> 本实验造三个同族现场：直接解引用（踩 0x0）、NULL 基址取结构体成员（踩 0x4 与 0x10），全部真实崩溃出 core。
+>
+> 再从死亡证明 `$_siginfo` 读出故障地址，用 `ptype`（print type，打印结构体成员布局）与"零基址取偏移"技巧反推出 `0x10 = offsetof(player, score)`（offsetof：C 标准宏，给出成员相对结构体开头的字节偏移），完成一次完整的定性断案。
+
+## Background
+
+项目 3 四要素报告已经能回答"死在哪"，但还差一问：`flag = 0x0` 里的 0x0 说明什么？换成 0x7f2e4c8010f8 又说明什么？
+
+没有地址定性能力时，所有段错误都被当成同一种病：加判空、重编译、祈祷。但段错误只是"访问了不该访问的内存"这个大家族的统称——NULL 解引用、野指针、use-after-free（释放后使用：内存已 free 仍被读写）、栈溢出，全都是一个信号，根因与修法天差地别。
+
+内核其实早就把第一手物证写好了：每次段错误，故障地址都被记进 core 文件的 NT_SIGINFO（core 里记录信号信息的一段标准数据区，gdb 里对应 $_siginfo）。学会读它，就能在打开 core 的头一分钟把案子定性到家族——这一步走对，后面少走半天弯路。
+
+## What
+
+`$_siginfo` 是 gdb（GNU 调试器，本系列用它打开 core、检查崩溃现场）从 core 的 NT_SIGINFO 区直读的死亡证明，本案的两个关键字段：`si_signo`（11 = SIGSEGV）与 `si_addr`（CPU 当时试图访问的故障地址）。
+
+定性规则的核心是 **NULL 保护页**：内核把虚拟地址空间的第一页（0x0 ~ 0xFFF，共 4096 字节）刻意设为不可访问，专门用来让 NULL 解引用"踩雷即死"。因此：
+
+| si_addr 长相 | 定性 | 本实验的例子 |
+|:---|:---|:---|
+| 0x0 | NULL 直接解引用 | `*hp = 1`，hp 为 NULL |
+| 0x4 / 0x8 / 0x10 / 0x18…（小地址） | NULL + 结构体成员偏移 | `p->score`，p 为 NULL，score 在 +16 |
+| 接近栈底的大地址（0xffff… 开头） | 栈溢出 / 野指针 | 项目 6 的 recurse 现场指纹 |
+
+可以把 si_addr 想象成案发现场的门牌号：门牌号小到不可能是正经住户（合法堆/栈地址都带随机化基址，绝不会落在第一页），那这趟访问的"基址"八成是 NULL——偏移量就是从基址到门牌的距离。但和门牌号不同的是，偏移可能很大（如 +0x2a8），那是大结构体或指针算术越了好几级，定性规则不变。
+
+从偏移反推成员的 gdb 技巧：`ptype struct player` 看成员布局；`print &((struct player*)0)->score` 把 NULL 当基址取成员地址——0 时刻意当基址，算出来的正是 offsetof。
+
+三个现场与证据的管线：
+
+![NULL 系崩溃定性管线：三份 core 读死亡证明，si_addr 指纹拆偏移，指认成员](images/null_offset.svg)
+
+上图怎么读：主路径是断案的推进顺序——三个真实崩溃生成三份 core → 从 NT_SIGINFO 读出 si_addr（0x0 / 0x4 / 0x10，都小于一页）→ 拆出偏移量对照结构体布局 → 指认成员、下定性结论。
+
+图末的"定性结论"卡片（结论行：凶手是传参方）提示定性之后的下一步（沿 bt 找是谁传的 NULL）。
+
+> 🌐 **交互版**：[在线打开（GitHub Pages）](https://hyhit.github.io/hands-on-cpp/gdb_dump/04_null_offset/images/null_offset.html)
+> （或本地打开 [`images/null_offset.html`](images/null_offset.html)）。
+
+## When to Use
+
+打开任何 SIGSEGV core，这招都是第一步：
+
+- 线上转来的 core 只说"段错误"——`si_addr` 一眼定性 NULL 系还是野指针系
+- code review 里争论"这个判空要不要加"——用真实 core 展示 NULL 家族的死法，比讲道理有说服力
+- 崩溃地址带偏移（如 0x10）且可疑指针来自函数传参——直接指认"传参方没判空"
+
+什么时候不够用：si_addr 是大地址时，定性指向野指针 / use-after-free / 栈溢出家族，需要另外两套指纹（`info proc mappings` 看地址归属、堆块内容对比）——分别见项目 5 与项目 9。
+
+| si_addr 特征 | 定性 | 下一步 |
+|:---|:---|:---|
+| 0x0 ~ 0xFFF | NULL + 偏移（本实验） | 沿 bt 找传 NULL 的人 |
+| 0xffff 开头、接近栈区边界 | 栈溢出嫌疑 | 项目 6：bt 看递归深度 |
+| 堆区区间内、非 NULL | 野指针 / use-after-free（UAF）嫌疑 | 项目 5 / 9：查地址归属与堆块内容 |
+
+## Quick Start
+
+前置条件：docker 与 gdb-lab:ubuntu24 镜像已就绪（构建见 docs/gdb-core-dump.md 的「环境配置」）。宿主机执行 `./run.sh all`，脚本自动进容器。
+
+**第一步：三个现场各自真实崩溃**（`./run.sh crash`）：
+
+```text
+=====> [crash] 三个现场：直接 NULL / NULL+4 / NULL+16，各自真实崩出 core
+  ✅ direct：exit 139，core 落盘（崩溃地址预期 0x0）
+null_member: offsetof hp=0 mp=4 name=8 score=16
+null_member: 即将访问基址 NULL + 偏移 4
+  ✅ member4：exit 139，core 落盘（崩溃地址预期 0x4）
+null_member: offsetof hp=0 mp=4 name=8 score=16
+null_member: 即将访问基址 NULL + 偏移 16
+  ✅ member16：exit 139，core 落盘（崩溃地址预期 0x10）
+```
+
+三个程序都必崩（exit 139，即 128 + 信号 11，是 shell 报告"死于段错误"的惯例值）；`null_member.c` 崩溃前会打印一份 offsetof 表。
+
+程序特意用 setvbuf 关掉了 stdout 缓冲：崩溃瞬间未刷新的 stdio 缓冲会随进程一起丢，不加这行，管道模式下永远看不到这张表（printf 调试的经典坑）。
+
+**第二步：从三份 core 读 si_addr 并定性**（`./run.sh analyze`）：
+
+```text
+=====> [analyze] 三案并排定性：si_addr 都是小地址 —— NULL 家族的指纹
+  ✅ direct：si_signo=11，si_addr=0x0 —— NULL 直接解引用
+  ✅ member4：si_addr=0x4（#null_member.c:24）= NULL + offsetof(player,mp)
+  ✅ member16：si_addr=0x10（#null_member.c:26）= NULL + offsetof(player,score)
+
+=====> [verdict] 定性方法论：故障地址 < 一页(4096) ⇒ 基址大概率是 NULL
+  │ direct    si_addr=0x0  → NULL + 0   （直接解引用）
+  │ member4   si_addr=0x4  → NULL + 4   （offsetof player.mp）
+  │ member16  si_addr=0x10 → NULL + 16  （offsetof player.score）
+  ✅ 三案共用同一指纹：小地址故障 = NULL 基址 + 结构体偏移
+  ⚠️  反推工具：gdb 里 ptype struct player 看布局，p &((struct player*)0)->score 验证偏移
+```
+
+诚实预期：`#null_member.c:24/26` 的行号稳定可复现；`si_addr` 的三个值（0x0/0x4/0x10）由结构体布局决定，同样稳定——这正是本案与地址随机化的对照：**基址会变（ASLR），指纹不变**。
+
+照敲时 bash 还会打印三行 `Segmentation fault (core dumped)`——这不是失败，正是三个现场真实崩出来的标志。三份 core 各自落在 cores/ 的子目录里，可直接用 gdb 打开把玩。
+
+## How It Works
+
+### 三个现场的设计：偏移是怎么变成 si_addr 的
+
+`deref_null.c` 直接 `*hp = 1`，故障地址就是 0x0。`null_member.c` 稍进一步：`struct player` 四个成员的偏移是 hp +0、mp +4、name +8、score +16（int 4 字节、char[8] 8 字节，自然对齐）。
+
+程序用 `argv[1]` 选择踩哪个成员——对 NULL 基址做 `p->mp = 1`，实际访问的地址是 `0 + 4 = 0x4`；`p->score = 100` 即 `0 + 16 = 0x10`。
+
+成员访问在机器层面就是"基址 + 偏移"的一次地址计算。基址是 NULL 时，偏移有多大、si_addr 就多大——这就是"从故障地址反推结构体布局"的全部原理。运行前程序打印的 offsetof 表（hp=0 mp=4 name=8 score=16）与事后 core 里的 si_addr 完全对账。
+
+### 手动断案全流程：从 si_addr=0x10 到指认成员
+
+对着 member16 的 core 手动走一遍完整定性（transcript 逐字来自真实会话，地址、PID/LWP 线程号等在每台机器上会不同）。容器里执行 `gdb -q build/null_member cores/member16/core`（`-q`：quiet，跳过欢迎横幅）：
+
+**打开 core，bt 确认现场**：
+
+```text
+Reading symbols from build/null_member...
+[New LWP 25]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/aarch64-linux-gnu/libthread_db.so.1".
+Core was generated by `../../build/null_member 16'.
+Program terminated with signal SIGSEGV, Segmentation fault.
+#0  0x0000aaaac8660900 in main (argc=2, argv=0xffffe01bce18)
+    at null_member.c:26
+26	        p->score = 100;     /* ← 崩溃：写地址 0x10，si_addr 将是 0x10 */
+(gdb) bt
+#0  0x0000aaaac8660900 in main (argc=2, argv=0xffffe01bce18)
+    at null_member.c:26
+(gdb)
+```
+
+崩溃就在 main 自己身上（成员访问没隔着函数），源码行 26 的 `p->score = 100` 已经很可疑——但"p 是 NULL"此刻还是猜测，物证在 si_addr。
+
+**读死亡证明，拿故障地址**：
+
+```text
+(gdb) p $_siginfo._sifields._sigfault.si_addr
+$1 = (void *) 0x10
+(gdb)
+```
+
+si_addr = 0x10：比一页（0x1000）小得多，落进 NULL 保护页——**定性完成：NULL 基址 + 偏移 0x10**。剩下的工作是回答"0x10 是哪个成员"。
+
+**`ptype` 看结构体布局**：
+
+```text
+(gdb) ptype struct player
+type = struct player {
+    int hp;
+    int mp;
+    char name[8];
+    int score;
+}
+(gdb)
+```
+
+四个成员、类型齐全。手工算偏移可行但容易错（对齐、padding），gdb 有更直接的算法。
+
+**零基址取偏移——让 gdb 替你算 offsetof**：
+
+```text
+(gdb) print &((struct player*)0)->score
+$2 = (int *) 0x10
+(gdb)
+```
+
+把 0 强转成结构体指针再取 score 的地址：算出来的不是什么真实地址，就是 score 相对基址的偏移本身——0x10，与 si_addr 严丝合缝。换成 `->mp` 会得到 0x4，`->hp` 得到 0x0。**故障地址等于哪个成员的偏移，踩的就是哪个成员**——本案指认 score。
+
+**收尾：`info locals` 确认基址**：
+
+```text
+(gdb) info locals
+p = 0x0
+off = 16
+(gdb)
+```
+
+p = 0x0：基址确实是 NULL，与 si_addr = 0x10 相互印证。定性链条闭合：NULL 基址 + offsetof(score) 的成员访问 → 修复方向是在第 23 行的 `if (off == 4)` 之前对 p 判空，或更上游谁让 p 指了 NULL。
+
+### si_code：同一信号下的两种"踩法"
+
+`$_siginfo.si_code` 区分段错误的两种成因：SEGV_MAPERR（1，地址没映射——本实验三案全是它）与 SEGV_ACCERR（2，地址已映射但权限不符，比如写只读内存）。小地址案基本是 MAPERR；撞上 ACCERR 时地址通常不小，那是项目 8（只读段）的剧情。两个字段一起读，定性才完整。
+
+## Pitfalls & Q&A
+
+- **现象：`p $_siginfo` 报 `No symbol "$_siginfo"` 或值全零**。core 缺 NT_SIGINFO（个别老内核或转储管道裁剪过）或当前帧不对。解法：`info auxv` 确认 core 打开成功；换 `thread 1` 后重试；兜底用 `x/i $pc` 从指令反推访问地址。
+- **现象：si_addr 是小地址，但源码里没有明显的指针**。偏移可能来自继承的基址：数组下标、链表 `node->next->val`、容器内部指针。解法：把 0x10 除以成员大小试算（0x10/8 = 2 个 long 的距离），再沿 bt 检查调用链上的指针来源。
+- **现象：不同机器上同一程序 si_addr 不同**。只有 NULL 系的 si_addr 稳定（基址恒 0）；野指针的 si_addr 带 ASLR 基址，每次必然不同——这反而是区分两族的判据之一。
+
+**Q1：为什么内核不把 NULL 指向一块真内存，让程序继续跑？** 第一页保持不可访问正是故意的：让"用了非法指针"尽快在案发点炸出来，而不是悄悄读写别处、崩在千里之外。把小地址故障当哨兵，是整个 UNIX 族的约定。
+
+**Q2：`&((struct player*)0)->score` 解引用了空指针，为什么 gdb 里不崩？** 这是一次纯编译期地址计算：`&` 取的是成员地址（基址+偏移），并没有真正读写内存。
+
+它在 gdb 的表达式求值器里完成，不产生访存指令。C 语言里同样写法也是合法的 offsetof 惯用法（stddef.h 的 offsetof 宏就是这么实现的）。
+
+**Q3：偏移 0x10 是怎么从三个成员"挤"出来的？** hp（int，4 字节）占 +0~+3；mp 占 +4~+7；name（char[8]）占 +8~+15；score 从 +16 开始。
+
+四个成员按自然对齐排布，成员之间没有 padding，每个偏移都是干净的——若把 name 改成 char[5]，score 会因对齐挪到 +12，offsetof 表与 si_addr 会同步变化，值得亲手改一遍验证。
+
+**Q4：小地址规则有例外吗？** 有两类值得记住：一是内核参数 mmap_min_addr（规定进程不得映射的最低地址）被调成 0、特意映射第一页的实验场景，日常服务不会这么配。
+
+二是 32 位程序地址空间不同，但"第一页不可访问"的约定不变。生产环境拿到的 SIGSEGV，si_addr 小于 0x1000 就按 NULL 系处理，几乎不会走眼。

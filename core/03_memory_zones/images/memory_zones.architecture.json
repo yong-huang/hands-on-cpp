@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "进程内存五区：谁在什么时候把什么放在哪",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "components": [
+    {
+      "id": "call",
+      "type": "frontend",
+      "label": "函数调用",
+      "sublabel": "编译器自动安排",
+      "pos": [
+        145,
+        60
+      ],
+      "size": [
+        180,
+        58
+      ]
+    },
+    {
+      "id": "alloc",
+      "type": "messagebus",
+      "label": "new / malloc",
+      "sublabel": "分配器入口",
+      "pos": [
+        145,
+        178
+      ],
+      "size": [
+        180,
+        58
+      ]
+    },
+    {
+      "id": "loader",
+      "type": "backend",
+      "label": "加载器 dyld",
+      "sublabel": "进程启动时映射段",
+      "pos": [
+        145,
+        420
+      ],
+      "size": [
+        180,
+        58
+      ]
+    },
+    {
+      "id": "stack",
+      "type": "database",
+      "label": "栈区",
+      "sublabel": "局部变量、函数参数",
+      "tag": "实测 0x16f9… 地址最高",
+      "pos": [
+        890,
+        60
+      ],
+      "size": [
+        200,
+        58
+      ]
+    },
+    {
+      "id": "heap",
+      "type": "database",
+      "label": "堆区",
+      "sublabel": "new/malloc 的对象",
+      "tag": "实测 0x100b…",
+      "pos": [
+        890,
+        178
+      ],
+      "size": [
+        200,
+        58
+      ]
+    },
+    {
+      "id": "global",
+      "type": "database",
+      "label": "全局静态区",
+      "sublabel": "g_init / g_zero(BSS)",
+      "tag": "实测 0x1004… __DATA",
+      "pos": [
+        890,
+        296
+      ],
+      "size": [
+        200,
+        58
+      ]
+    },
+    {
+      "id": "cstr",
+      "type": "database",
+      "label": "常量区",
+      "sublabel": "字符串字面量",
+      "tag": "macOS 在 __TEXT 内",
+      "pos": [
+        890,
+        414
+      ],
+      "size": [
+        200,
+        58
+      ]
+    },
+    {
+      "id": "text",
+      "type": "database",
+      "label": "代码区",
+      "sublabel": "函数机器码",
+      "tag": "实测 0x1004… __TEXT",
+      "pos": [
+        890,
+        532
+      ],
+      "size": [
+        200,
+        58
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "进程地址空间（上低下高，栈在最高）",
+      "wraps": [
+        "stack",
+        "heap",
+        "global",
+        "cstr",
+        "text"
+      ],
+      "pad": 18
+    }
+  ],
+  "connections": [
+    {
+      "from": "call",
+      "to": "stack",
+      "label": "自动分配，返回即释放",
+      "variant": "emphasis"
+    },
+    {
+      "from": "alloc",
+      "to": "heap",
+      "label": "手动申请，配对释放或 RAII"
+    },
+    {
+      "from": "loader",
+      "to": "global",
+      "label": "映射 __DATA / __BSS"
+    },
+    {
+      "from": "loader",
+      "to": "text",
+      "label": "映射 __TEXT（含字面量）"
+    },
+    {
+      "from": "text",
+      "to": "cstr",
+      "label": "字面量在同段内"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "三种存储期",
+      "items": [
+        "栈：自动存储期，函数作用域结束即回收",
+        "堆：动态存储期，手动配对释放或交给 RAII",
+        "全局静态：静态存储期，整个程序运行期存在"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "macOS 实测两个事实",
+      "items": [
+        "常量区不是独立段：字面量与代码同在 __TEXT",
+        "泄漏检测无 LSan：构造/析构计数是定义级断言",
+        "ASan 能抓越界与配对错误（红区/分配器校验）"
+      ]
+    }
+  ]
+}

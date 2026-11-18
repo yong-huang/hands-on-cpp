@@ -1,0 +1,2 @@
+main
+/work/crashsym.c:17

@@ -1,0 +1,158 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "多线程崩溃：core 里的全员快照与真凶定位",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "laneW2",
+      "label": "worker 2（真凶）"
+    },
+    {
+      "id": "laneOther",
+      "label": "主线程与 worker 1/3"
+    },
+    {
+      "id": "laneV",
+      "label": "三步断案"
+    }
+  ],
+  "phases": [
+    {
+      "id": "run",
+      "label": "并发运行",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "boom",
+      "label": "SIGSEGV 定格",
+      "fromCol": 2,
+      "toCol": 2
+    },
+    {
+      "id": "solve",
+      "label": "取证",
+      "fromCol": 3,
+      "toCol": 4,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "worker2",
+    "core",
+    "threadsstep",
+    "allbt",
+    "verdict"
+  ],
+  "nodes": [
+    {
+      "id": "mainjoin",
+      "lane": "laneOther",
+      "col": 0,
+      "type": "frontend",
+      "label": "pthread_join",
+      "sublabel": "等 3 worker",
+      "width": 104
+    },
+    {
+      "id": "worker2",
+      "lane": "laneW2",
+      "col": 1,
+      "type": "security",
+      "label": "worker2 解引用 NULL",
+      "sublabel": "SIGSEGV 在本线程",
+      "tag": "第 2 轮踩雷",
+      "width": 128
+    },
+    {
+      "id": "core",
+      "lane": "laneW2",
+      "col": 2,
+      "type": "database",
+      "label": "SIGSEGV core",
+      "sublabel": "全线程快照（NT_PRSTATUS ×4）",
+      "tag": "25M",
+      "width": 128
+    },
+    {
+      "id": "threadsstep",
+      "lane": "laneV",
+      "col": 3,
+      "type": "backend",
+      "label": "info threads",
+      "sublabel": "* 标记 = 崩溃线程",
+      "width": 116
+    },
+    {
+      "id": "allbt",
+      "lane": "laneV",
+      "col": 4,
+      "type": "backend",
+      "label": "thread apply all bt",
+      "sublabel": "主线程在 futex 等 join",
+      "tag": "清白证据",
+      "width": 128
+    },
+    {
+      "id": "verdict",
+      "lane": "laneV",
+      "col": 5,
+      "type": "external",
+      "label": "三步断案结论",
+      "sublabel": "真凶 worker2 · 其余清白",
+      "width": 124
+    }
+  ],
+  "edges": [
+    {
+      "from": "mainjoin",
+      "to": "core",
+      "label": "全进程定格"
+    },
+    {
+      "from": "worker2",
+      "to": "core",
+      "label": "触发转储"
+    },
+    {
+      "from": "core",
+      "to": "threadsstep",
+      "label": "认线程"
+    },
+    {
+      "from": "threadsstep",
+      "to": "allbt",
+      "label": "全景回溯"
+    },
+    {
+      "from": "allbt",
+      "to": "verdict",
+      "label": "定真凶",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "info threads 怎么读",
+      "items": [
+        "* 标记 = gdb 自动停在收到信号的线程（真凶）",
+        "其余线程的 #0 帧就是它们崩溃瞬间的位置：worker 在 usleep，主线程在 futex 等 join",
+        "LWP 号 = 内核线程 ID，与 gettid 对应"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "为什么 core 是 25M",
+      "items": [
+        "每个线程一份 NT_PRSTATUS（寄存器快照）+ 各自栈页全部落盘",
+        "4 线程 × 8MB 栈配额（实际用满的页才收）",
+        "NT_PRSTATUS 计数 = 崩溃瞬间的线程数——全进程快照的实证"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "vtable 机制：每对象一个 vptr，每类一份虚表",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "components": [
+    {
+      "id": "d1",
+      "type": "frontend",
+      "label": "Derived1 实例",
+      "sublabel": "首 8 字节 = vptr",
+      "tag": "实测 vptr 0x1005e0010",
+      "pos": [
+        110,
+        90
+      ],
+      "size": [
+        200,
+        62
+      ]
+    },
+    {
+      "id": "d2",
+      "type": "frontend",
+      "label": "Derived2 实例",
+      "sublabel": "首 8 字节 = vptr",
+      "tag": "实测 vptr 0x1005e0098",
+      "pos": [
+        110,
+        430
+      ],
+      "size": [
+        200,
+        62
+      ]
+    },
+    {
+      "id": "vt1",
+      "type": "database",
+      "label": "Derived1 的 vtable",
+      "sublabel": "[0] Derived1::f · [1] Base::g",
+      "tag": "只读段",
+      "pos": [
+        560,
+        90
+      ],
+      "size": [
+        230,
+        62
+      ]
+    },
+    {
+      "id": "vt2",
+      "type": "database",
+      "label": "Derived2 的 vtable",
+      "sublabel": "[0] Derived2::f · [1] Derived2::g",
+      "tag": "只读段",
+      "pos": [
+        560,
+        430
+      ],
+      "size": [
+        230,
+        62
+      ]
+    },
+    {
+      "id": "impl_f1",
+      "type": "backend",
+      "label": "Derived1::f 实现",
+      "sublabel": "虚表项就是实现地址",
+      "pos": [
+        900,
+        40
+      ],
+      "size": [
+        210,
+        58
+      ]
+    },
+    {
+      "id": "impl_g",
+      "type": "backend",
+      "label": "Base::g 实现",
+      "sublabel": "被 Derived1 继承共享",
+      "tag": "未覆盖 → 沿用基类实现",
+      "pos": [
+        900,
+        200
+      ],
+      "size": [
+        210,
+        58
+      ]
+    },
+    {
+      "id": "impl_f2",
+      "type": "backend",
+      "label": "Derived2::f 实现",
+      "sublabel": "覆盖后的地址",
+      "pos": [
+        900,
+        360
+      ],
+      "size": [
+        210,
+        58
+      ]
+    },
+    {
+      "id": "impl_g2",
+      "type": "backend",
+      "label": "Derived2::g 实现",
+      "sublabel": "覆盖后的地址",
+      "pos": [
+        900,
+        520
+      ],
+      "size": [
+        210,
+        58
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "对象（每对象一个 vptr）",
+      "wraps": [
+        "d1",
+        "d2"
+      ],
+      "pad": 18
+    },
+    {
+      "kind": "region",
+      "label": "虚表（每类一份）",
+      "wraps": [
+        "vt1",
+        "vt2"
+      ],
+      "pad": 18
+    },
+    {
+      "kind": "region",
+      "label": "函数实现（代码段）",
+      "wraps": [
+        "impl_f1",
+        "impl_g",
+        "impl_f2",
+        "impl_g2"
+      ],
+      "pad": 18
+    }
+  ],
+  "connections": [
+    {
+      "from": "d1",
+      "to": "vt1",
+      "label": "vptr 指向",
+      "variant": "emphasis"
+    },
+    {
+      "from": "d2",
+      "to": "vt2",
+      "label": "vptr 指向",
+      "variant": "emphasis"
+    },
+    {
+      "from": "vt1",
+      "to": "impl_f1",
+      "label": "vtbl[0]"
+    },
+    {
+      "from": "vt1",
+      "to": "impl_g",
+      "label": "vtbl[1]"
+    },
+    {
+      "from": "vt2",
+      "to": "impl_f2",
+      "label": "vtbl[0]"
+    },
+    {
+      "from": "vt2",
+      "to": "impl_g2",
+      "label": "vtbl[1]"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "布局实测（arm64）",
+      "items": [
+        "Empty=1 · OneVirtual=8 · TwoVirtual=8 · FourVirtual=8",
+        "vptr 每对象固定 8 字节，虚函数再多也不进对象",
+        "WithData=16：vptr(8) + long(8)"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "构造/析构中的降级",
+      "items": [
+        "构造 Shape 层时 vptr 先指向 Shape 的表",
+        "虚调用按当前层的表解析 → 永远是本层版本",
+        "析构反向逐层换表，降级同理"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "无虚析构的代价",
+      "items": [
+        "delete 基类指针只跑 ~Base",
+        "Derived 特有资源泄漏（析构计数实测 0 次）",
+        "基类析构声明 virtual 即修复"
+      ]
+    }
+  ]
+}

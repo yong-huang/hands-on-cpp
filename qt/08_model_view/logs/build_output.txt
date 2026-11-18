@@ -1,0 +1,13 @@
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/08_model_view/build
+[  0%] Built target mv_demo_autogen_timestamp_deps
+[ 12%] Built target mv_demo_autogen
+[ 50%] Built target mv_demo
+[ 50%] Built target test_model_autogen_timestamp_deps
+[ 62%] Automatic MOC for target test_model
+[ 62%] Built target test_model_autogen
+[ 75%] Building CXX object CMakeFiles/test_model.dir/test_model.cpp.o
+[ 87%] Linking CXX executable test_model
+[100%] Built target test_model

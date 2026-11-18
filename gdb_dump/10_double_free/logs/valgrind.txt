@@ -1,0 +1,28 @@
+==47== Memcheck, a memory error detector
+==47== Copyright (C) 2002-2022, and GNU GPL'd, by Julian Seward et al.
+==47== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==47== Command: ./build/df_test
+==47== 
+p = 0x4a7e040（64 字节）
+第一次 free：正常入库 tcache
+第二次 free：同一块再交一次 —— tcache key 检测即将触发
+==47== Invalid free() / delete / delete[] / realloc()
+==47==    at 0x48882A8: free (in /usr/libexec/valgrind/vgpreload_memcheck-arm64-linux.so)
+==47==    by 0x10893F: main (df_test.c:11)
+==47==  Address 0x4a7e040 is 0 bytes inside a block of size 64 free'd
+==47==    at 0x48882A8: free (in /usr/libexec/valgrind/vgpreload_memcheck-arm64-linux.so)
+==47==    by 0x10892B: main (df_test.c:9)
+==47==  Block was alloc'd at
+==47==    at 0x4885250: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-arm64-linux.so)
+==47==    by 0x108903: main (df_test.c:6)
+==47== 
+永远不会执行
+==47== 
+==47== HEAP SUMMARY:
+==47==     in use at exit: 0 bytes in 0 blocks
+==47==   total heap usage: 1 allocs, 2 frees, 64 bytes allocated
+==47== 
+==47== All heap blocks were freed -- no leaks are possible
+==47== 
+==47== For lists of detected and suppressed errors, rerun with: -s
+==47== ERROR SUMMARY: 1 errors from 1 contexts (suppressed: 0 from 0)

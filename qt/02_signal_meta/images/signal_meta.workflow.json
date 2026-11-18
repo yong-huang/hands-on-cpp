@@ -1,0 +1,41 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": { "title": "一次点击的信号槽旅程：从 clicked 到断言", "quality_profile": "showcase", "locale": "zh-CN" },
+  "lanes": [
+    { "id": "input", "label": "输入侧" },
+    { "id": "object", "label": "TemperatureConverter" },
+    { "id": "consume", "label": "接收者" }
+  ],
+  "phases": [
+    { "id": "trigger", "label": "输入与触发", "fromCol": 0, "toCol": 1 },
+    { "id": "slot", "label": "槽执行与信号广播", "fromCol": 2, "toCol": 3 },
+    { "id": "consume", "label": "消费者与断言", "fromCol": 4, "toCol": 5, "variant": "emphasis" }
+  ],
+  "mainPath": ["edit", "click", "slot", "emit", "label"],
+  "nodes": [
+    { "id": "edit", "lane": "input", "col": 0, "type": "frontend", "label": "输入框 25", "sublabel": "程序化 setText" },
+    { "id": "click", "lane": "input", "col": 1, "type": "backend", "label": "clicked 信号", "sublabel": "btn->click() 触发" },
+    { "id": "slot", "lane": "object", "col": 2, "type": "backend", "label": "setCelsius 槽", "sublabel": "Q_PROPERTY 写路径" },
+    { "id": "emit", "lane": "object", "col": 3, "type": "messagebus", "label": "emit converted", "sublabel": "77.0 华氏度", "tag": "moc 元信息" },
+    { "id": "label", "lane": "consume", "col": 4, "type": "external", "label": "QLabel 更新", "sublabel": "函数指针连接" },
+    { "id": "spy", "lane": "consume", "col": 5, "type": "backend", "label": "QSignalSpy", "sublabel": "QTest 捕获断言" }
+  ],
+  "edges": [
+    { "from": "edit", "to": "click", "label": "程序化点击" },
+    { "from": "click", "to": "slot", "label": "connect lambda 转发" },
+    { "from": "slot", "to": "emit", "label": "换算并广播", "variant": "emphasis" },
+    { "from": "emit", "to": "label", "label": "函数指针连接", "variant": "emphasis" },
+    { "from": "emit", "to": "spy", "label": "QTest 捕获" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "元信息从哪来", "items": [
+      "Q_OBJECT 声明 → moc 生成元信息表，invokeMethod 按名调用才有据可查",
+      "Q_PROPERTY 三件套（READ/WRITE/NOTIFY）支撑 property() 读写",
+      "漏写 Q_OBJECT：connect 的 static_assert 编译期直接点名" ] },
+    { "dot": "rose", "title": "Qt 6.12 的 QSignalSpy", "items": [
+      "只继承 QList<QList<QVariant>>，不再是 QObject 子类",
+      "能捕获信号次数与参数，专做测试断言",
+      "不能作为接收者参与 connect/disconnect（本实验实测）" ] }
+  ]
+}

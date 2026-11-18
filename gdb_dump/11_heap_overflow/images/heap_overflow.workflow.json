@@ -1,0 +1,159 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "堆溢出破坏元数据：案发行与崩溃点的千里之隔",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "mem",
+      "label": "内存现场"
+    },
+    {
+      "id": "glibc",
+      "label": "glibc 检测"
+    },
+    {
+      "id": "evi",
+      "label": "断案证据"
+    }
+  ],
+  "phases": [
+    {
+      "id": "crime",
+      "label": "案发",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "detonate",
+      "label": "引爆",
+      "fromCol": 2,
+      "toCol": 2
+    },
+    {
+      "id": "solve",
+      "label": "两层结论",
+      "fromCol": 3,
+      "toCol": 4,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "memset",
+    "hdr",
+    "freeb",
+    "core",
+    "verdict"
+  ],
+  "nodes": [
+    {
+      "id": "memset",
+      "lane": "mem",
+      "col": 0,
+      "type": "security",
+      "label": "memset 越界写",
+      "sublabel": "a 请求 16B · 实写 40B",
+      "tag": "案发行 :19",
+      "width": 128
+    },
+    {
+      "id": "hdr",
+      "lane": "mem",
+      "col": 1,
+      "type": "backend",
+      "label": "b 的 chunk 头",
+      "sublabel": "size 字段 = 0x4141…41",
+      "tag": "元数据被签名覆盖",
+      "width": 132
+    },
+    {
+      "id": "freeb",
+      "lane": "glibc",
+      "col": 2,
+      "type": "backend",
+      "label": "free(b) 检测",
+      "sublabel": "corruption (out) → abort",
+      "tag": "崩溃点 :26",
+      "width": 128
+    },
+    {
+      "id": "core",
+      "lane": "glibc",
+      "col": 3,
+      "type": "database",
+      "label": "SIGABRT core",
+      "sublabel": "bt #6 size=0x4141…41",
+      "width": 128
+    },
+    {
+      "id": "valgrind",
+      "lane": "evi",
+      "col": 3,
+      "type": "backend",
+      "label": "valgrind 指认案发行",
+      "sublabel": "Invalid write → :19",
+      "width": 128
+    },
+    {
+      "id": "verdict",
+      "lane": "evi",
+      "col": 4,
+      "type": "external",
+      "label": "两层结论",
+      "sublabel": "崩溃点 free(b) · 案发行 memset",
+      "tag": "互证定责",
+      "width": 132
+    }
+  ],
+  "edges": [
+    {
+      "from": "memset",
+      "to": "hdr",
+      "label": "越过可用区 16B"
+    },
+    {
+      "from": "hdr",
+      "to": "freeb",
+      "label": "记账字段失效"
+    },
+    {
+      "from": "freeb",
+      "to": "core",
+      "label": "abort 转储"
+    },
+    {
+      "from": "core",
+      "to": "verdict",
+      "label": "定位崩溃点"
+    },
+    {
+      "from": "valgrind",
+      "to": "verdict",
+      "label": "定位案发行",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "malloc(16) 的可用区陷阱",
+      "items": [
+        "glibc 最小 chunk 32B = 8B 头 + 24B 可用：请求 16 实得可用 24",
+        "写 24 字节没越界——可用区陷阱让初版实验静默失败",
+        "本案写 40 字节：越过可用区 16B，正好砸烂 b 的 chunk 头"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "为什么 bt 里看不到案发行",
+      "items": [
+        "越界写本身不崩：memset 正常返回，崩溃延迟到 free(b)",
+        "bt 只能定位崩溃点；案发行要靠 valgrind 当场拦截或签名值回指",
+        "bt #6 的 size=4702111234474983744 就是 0x4141…41——被踩字段自带签名"
+      ]
+    }
+  ]
+}

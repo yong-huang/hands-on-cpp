@@ -1,0 +1,144 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "未捕获异常的终止链与遗言取证",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "app",
+      "label": "业务代码"
+    },
+    {
+      "id": "cxx",
+      "label": "C++ 运行时"
+    },
+    {
+      "id": "evi",
+      "label": "取证"
+    }
+  ],
+  "phases": [
+    {
+      "id": "throw",
+      "label": "抛出",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "terminate",
+      "label": "终止链",
+      "fromCol": 2,
+      "toCol": 2
+    },
+    {
+      "id": "solve",
+      "label": "取证",
+      "fromCol": 3,
+      "toCol": 4,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "thrownode",
+    "cxa",
+    "term",
+    "core",
+    "bequest"
+  ],
+  "nodes": [
+    {
+      "id": "thrownode",
+      "lane": "app",
+      "col": 0,
+      "type": "security",
+      "label": "throw runtime_error",
+      "sublabel": "动态消息含业务数值",
+      "tag": "uncaught.cpp:12",
+      "width": 132
+    },
+    {
+      "id": "cxa",
+      "lane": "cxx",
+      "col": 1,
+      "type": "backend",
+      "label": "__cxa_throw",
+      "sublabel": "无人接住 → 交 terminate",
+      "width": 120
+    },
+    {
+      "id": "term",
+      "lane": "cxx",
+      "col": 2,
+      "type": "backend",
+      "label": "terminate → abort",
+      "sublabel": "verbose_terminate_handler",
+      "tag": "stderr 遗言",
+      "width": 132
+    },
+    {
+      "id": "core",
+      "lane": "evi",
+      "col": 3,
+      "type": "database",
+      "label": "SIGABRT core",
+      "sublabel": "bt #7 __cxa_throw → #8 业务行",
+      "width": 132
+    },
+    {
+      "id": "bequest",
+      "lane": "evi",
+      "col": 4,
+      "type": "external",
+      "label": "遗言挖掘",
+      "sublabel": "strings + readelf LOAD 换算",
+      "tag": "动态消息只在堆",
+      "width": 136
+    }
+  ],
+  "edges": [
+    {
+      "from": "thrownode",
+      "to": "cxa",
+      "label": "异常起飞"
+    },
+    {
+      "from": "cxa",
+      "to": "term",
+      "label": "无人捕获"
+    },
+    {
+      "from": "term",
+      "to": "core",
+      "label": "abort 转储"
+    },
+    {
+      "from": "core",
+      "to": "bequest",
+      "label": "堆页全落盘",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "bt 的读法（与 SIGSEGV 案不同）",
+      "items": [
+        "#7 __cxa_throw 与 #8 业务行相邻——throw 帧就在链上，不需穿墙",
+        "#4 __verbose_terminate_handler 打印 what() 后调 abort",
+        "#0-#3 是 SIGABRT 投递帧（pthread_kill/raise/abort），与案情无关"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "遗言挖掘的两条通路",
+      "items": [
+        "文件级：strings -t x core 找到消息，readelf -lW 的 LOAD 表换算文件偏移 → 虚拟地址",
+        "gdb 级：.rodata 副本可 x/s 直读；堆上的异常对象副本 gdb 读不到（匿名段不在地址簿）",
+        "动态消息（含业务数值）只有堆副本——strings 是唯一通路，诚实记录局限"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+direct    si_addr=0x0  → NULL + 0   （直接解引用）
+member4   si_addr=0x4  → NULL + 4   （offsetof player.mp）
+member16  si_addr=0x10 → NULL + 16  （offsetof player.score）

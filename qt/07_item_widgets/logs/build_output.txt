@@ -1,0 +1,18 @@
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/07_item_widgets/build
+[  0%] Built target music_demo_autogen_timestamp_deps
+[ 12%] Automatic MOC for target music_demo
+[ 12%] Built target music_demo_autogen
+[ 25%] Building CXX object CMakeFiles/music_demo.dir/music_demo_autogen/mocs_compilation.cpp.o
+[ 37%] Building CXX object CMakeFiles/music_demo.dir/main.cpp.o
+[ 50%] Linking CXX executable music_demo
+[ 50%] Built target music_demo
+[ 50%] Built target test_music_autogen_timestamp_deps
+[ 62%] Automatic MOC for target test_music
+[ 62%] Built target test_music_autogen
+[ 75%] Building CXX object CMakeFiles/test_music.dir/test_music_autogen/mocs_compilation.cpp.o
+[ 87%] Building CXX object CMakeFiles/test_music.dir/test_music.cpp.o
+[100%] Linking CXX executable test_music
+[100%] Built target test_music

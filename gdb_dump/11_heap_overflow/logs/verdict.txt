@@ -1,0 +1,4 @@
+崩溃点：free(b) —— glibc 检测 chunk 元数据损坏（本案报 double free or corruption (out)）
+案发现场：memset(a, 'A', 40) —— 越过 a 的可用区 16 字节，砸坏 b 的 size 字段并渗入其数据区开头
+原理：glibc 小块前有 chunk 头（prev_size/size），越界写直接改写邻居的记账字段
+方法：先 core 定崩溃点，再 valgrind 指案发行——两者互证才能定责

@@ -1,0 +1,6 @@
+崩在读表阶段：vptr 指向不可读地址 → pc 停在 main（命名帧，本案 dtor）
+崩在跳转阶段：vptr 指向可读的假表 → pc 跳进垃圾地址（无名帧，本案 smash）
+无名帧别慌：x/i $pc 看指令 + info registers pc 看地址形态
+地址 = 自己认识的签名值（本案 0x5a5a…58）→ 谁写过它谁就是凶手
+地址 = 堆元数据（tcache next）→ use-after-free 家族（项目 9/本案 dtor）
+修复：虚函数对象远离 memset/裸指针写；delete 后置 nullptr；多态对象用智能指针

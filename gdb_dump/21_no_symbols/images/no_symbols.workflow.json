@@ -1,0 +1,150 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "无符号 core 断案：符号分离与三路破译",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "laneBuild",
+      "label": "构建与部署"
+    },
+    {
+      "id": "laneCrash",
+      "label": "崩溃与取证"
+    },
+    {
+      "id": "laneSolve",
+      "label": "破译"
+    }
+  ],
+  "phases": [
+    {
+      "id": "build",
+      "label": "符号分离",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "boom",
+      "label": "崩溃取证",
+      "fromCol": 1,
+      "toCol": 1
+    },
+    {
+      "id": "solve",
+      "label": "三路破译",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "naked",
+    "addr2line",
+    "resolvesym"
+  ],
+  "nodes": [
+    {
+      "id": "build",
+      "lane": "laneBuild",
+      "col": 0,
+      "type": "backend",
+      "label": "objcopy 三连",
+      "sublabel": "keep-debug → strip → deploy",
+      "tag": ".debug 留在符号服务器",
+      "width": 136
+    },
+    {
+      "id": "naked",
+      "lane": "laneCrash",
+      "col": 1,
+      "type": "database",
+      "label": "裸 core bt",
+      "sublabel": "#0 ?? () · 全地址帧",
+      "tag": "源码行不可见",
+      "width": 132
+    },
+    {
+      "id": "addr2line",
+      "lane": "laneSolve",
+      "col": 2,
+      "type": "backend",
+      "label": "addr2line",
+      "sublabel": "PC → 源码行（-no-pie 直译）",
+      "tag": "破译一路",
+      "width": 128
+    },
+    {
+      "id": "buildid",
+      "lane": "laneSolve",
+      "col": 3,
+      "type": "backend",
+      "label": "add-gnu-debuglink",
+      "sublabel": "gdb 自动关联 .debug",
+      "tag": "破译三路",
+      "width": 136
+    },
+    {
+      "id": "resolvesym",
+      "lane": "laneSolve",
+      "col": 4,
+      "type": "external",
+      "label": "bt 带源码行",
+      "sublabel": "main () at crashsym.c:17",
+      "tag": "符号恢复完成",
+      "width": 136
+    }
+  ],
+  "edges": [
+    {
+      "from": "build",
+      "to": "naked",
+      "label": "strip 后崩溃"
+    },
+    {
+      "from": "naked",
+      "to": "addr2line",
+      "label": "PC 直译"
+    },
+    {
+      "from": "naked",
+      "to": "buildid",
+      "label": "debuglink",
+      "role": "branch"
+    },
+    {
+      "from": "addr2line",
+      "to": "resolvesym",
+      "label": "源码行"
+    },
+    {
+      "from": "buildid",
+      "to": "resolvesym",
+      "label": "bt 带符号",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "符号分离三部曲（构建期）",
+      "items": [
+        "objcopy --only-keep-debug binary binary.debug（.debug 存全部 DWARF）",
+        "strip --strip-debug --strip-unneeded binary（裸二进制进生产）",
+        "objcopy --add-gnu-debuglink=binary.debug binary（gdb 知道去哪找符号）"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "三路破译对照",
+      "items": [
+        "addr2line：用 .debug 直译 PC → 源码行（-no-pie 地址编译期固定）",
+        "add-symbol-file：gdb 手动挂回符号（需运行时基址）",
+        "build-id：add-gnu-debuglink 后 gdb 自动关联（生产部署的标准做法）"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "一块堆内存的一生：tcache 静默污染 → 复用夺舍 → UAF 崩溃",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "chunk",
+      "label": "堆块状态（时序）"
+    },
+    {
+      "id": "evidence",
+      "label": "断案证据"
+    }
+  ],
+  "phases": [
+    {
+      "id": "alive",
+      "label": "在用",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "quiet",
+      "label": "静默期",
+      "fromCol": 1,
+      "toCol": 2
+    },
+    {
+      "id": "boom",
+      "label": "爆发",
+      "fromCol": 3,
+      "toCol": 4,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "alloc",
+    "freed",
+    "reuse",
+    "overwritten",
+    "crash"
+  ],
+  "nodes": [
+    {
+      "id": "alloc",
+      "lane": "chunk",
+      "col": 0,
+      "type": "backend",
+      "label": "A 分配",
+      "sublabel": "alice/1001/logout 满血",
+      "width": 112
+    },
+    {
+      "id": "freed",
+      "lane": "chunk",
+      "col": 1,
+      "type": "database",
+      "label": "B free",
+      "sublabel": "前 16B 被 tcache 元数据覆盖",
+      "tag": "静默不崩",
+      "width": 124
+    },
+    {
+      "id": "reuse",
+      "lane": "chunk",
+      "col": 2,
+      "type": "backend",
+      "label": "C 同尺寸 malloc",
+      "sublabel": "LIFO 拿回同一块",
+      "tag": "s=v=w 同址",
+      "width": 124
+    },
+    {
+      "id": "overwritten",
+      "lane": "chunk",
+      "col": 3,
+      "type": "security",
+      "label": "D 新主人覆写",
+      "sublabel": "logout 槽位 = 0x5a5a…58 签名",
+      "width": 124
+    },
+    {
+      "id": "crash",
+      "lane": "chunk",
+      "col": 4,
+      "type": "external",
+      "label": "E 旧指针调用",
+      "sublabel": "pc 跳进签名 → SIGSEGV",
+      "tag": "bt #0 ??",
+      "width": 124
+    },
+    {
+      "id": "valgrind",
+      "lane": "evidence",
+      "col": 3,
+      "type": "backend",
+      "label": "valgrind 交叉印证",
+      "sublabel": "Invalid read/write 当场拦截",
+      "tag": "不赌运气",
+      "width": 132
+    },
+    {
+      "id": "xview",
+      "lane": "evidence",
+      "col": 1,
+      "type": "backend",
+      "label": "x/16gx 前后对比",
+      "sublabel": "alice → tcache 元数据 → 5a5a",
+      "width": 132
+    }
+  ],
+  "edges": [
+    {
+      "from": "alloc",
+      "to": "freed",
+      "label": "free"
+    },
+    {
+      "from": "freed",
+      "to": "reuse",
+      "label": "同尺寸复用"
+    },
+    {
+      "from": "reuse",
+      "to": "overwritten",
+      "label": "新主人写入"
+    },
+    {
+      "from": "overwritten",
+      "to": "crash",
+      "label": "旧指针调用",
+      "variant": "emphasis"
+    },
+    {
+      "from": "freed",
+      "to": "xview",
+      "label": "堆块快照"
+    },
+    {
+      "from": "valgrind",
+      "to": "crash",
+      "label": "提前指认",
+      "role": "branch"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "UAF 为什么时崩时不崩",
+      "items": [
+        "小块 free 后页面仍映射：读它不崩，只是数据被换（tcache 元数据/新主人）",
+        "崩不崩取决于读到什么：读到数据是静默污染，读到指针并解引用才是本案",
+        "大块（>mmap 阈值）free 即 munmap，读必崩——项目 5 的悬垂版"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "断案套路（本案的完整证据链）",
+      "items": [
+        "bt #0 = 0x5a5a…58 无名帧：签名值直指新主人的覆写",
+        "frame 1 info locals：s = v = w 同址——tcache 复用实锤",
+        "valgrind Invalid read/write 指到 free'd 块：错误当场拦截，与 core 互证"
+      ]
+    }
+  ]
+}

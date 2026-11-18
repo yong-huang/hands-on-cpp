@@ -1,0 +1,10 @@
+********* Start testing of FileIoTest *********
+Config: Using QtTest library 6.12.0, Qt 6.12.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.3.34.2)), macos 27.2.0
+PASS   : FileIoTest::initTestCase()
+PASS   : FileIoTest::text_utf8_roundtrip()
+QDEBUG : FileIoTest::binary_roundtrip_and_version() cross-version read of magic: OK（基本类型布局稳定，复杂结构仍需同版本）
+PASS   : FileIoTest::binary_roundtrip_and_version()
+PASS   : FileIoTest::settings_and_recent_files()
+PASS   : FileIoTest::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 3ms
+********* Finished testing of FileIoTest *********

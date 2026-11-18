@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "指针、引用与 const：一个对象的三种到达方式",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "backend": {
+          "label": "句柄（指针/引用）"
+        },
+        "database": {
+          "label": "被指物（存储区）"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "p",
+      "type": "backend",
+      "label": "int* p",
+      "sublabel": "p = &x 存地址",
+      "tag": "可空·可改指向",
+      "pos": [
+        110,
+        80
+      ],
+      "size": [
+        178,
+        64
+      ]
+    },
+    {
+      "id": "r",
+      "type": "backend",
+      "label": "int& r",
+      "sublabel": "x 的别名",
+      "tag": "定义即绑定·终生不改",
+      "pos": [
+        110,
+        220
+      ],
+      "size": [
+        178,
+        64
+      ]
+    },
+    {
+      "id": "cpi",
+      "type": "backend",
+      "label": "const int* cpi",
+      "sublabel": "所指只读",
+      "tag": "低层 const",
+      "pos": [
+        110,
+        360
+      ],
+      "size": [
+        178,
+        64
+      ]
+    },
+    {
+      "id": "cpc",
+      "type": "backend",
+      "label": "int* const cpc",
+      "sublabel": "指针本身只读",
+      "tag": "顶层 const",
+      "pos": [
+        110,
+        500
+      ],
+      "size": [
+        178,
+        64
+      ]
+    },
+    {
+      "id": "dec",
+      "type": "backend",
+      "label": "int* d = a",
+      "sublabel": "int[5] 退化而来",
+      "tag": "指向首元素",
+      "pos": [
+        560,
+        500
+      ],
+      "size": [
+        178,
+        64
+      ]
+    },
+    {
+      "id": "x",
+      "type": "database",
+      "label": "x（int 对象）",
+      "sublabel": "栈上 4 字节",
+      "tag": "&x",
+      "pos": [
+        900,
+        290
+      ],
+      "size": [
+        178,
+        64
+      ]
+    },
+    {
+      "id": "arr",
+      "type": "database",
+      "label": "a（int[5]）",
+      "sublabel": "20 字节",
+      "tag": "&a 是 int(*)[5]",
+      "pos": [
+        900,
+        500
+      ],
+      "size": [
+        178,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "句柄侧（存地址或别名）",
+      "wraps": [
+        "p",
+        "r",
+        "cpi",
+        "cpc",
+        "dec"
+      ],
+      "pad": 20
+    },
+    {
+      "kind": "region",
+      "label": "被指物（存储区）",
+      "wraps": [
+        "x",
+        "arr"
+      ],
+      "pad": 20
+    }
+  ],
+  "connections": [
+    {
+      "from": "cpc",
+      "to": "x",
+      "label": "*cpc 可写",
+      "variant": "emphasis",
+      "labelDx": 60
+    },
+    {
+      "from": "p",
+      "to": "x",
+      "label": "存 &x，*p 到达"
+    },
+    {
+      "from": "r",
+      "to": "x",
+      "label": "写 r 即写 x",
+      "labelSegment": 0,
+      "labelDx": -60
+    },
+    {
+      "from": "cpi",
+      "to": "x",
+      "label": "只读：*cpi 不可写",
+      "variant": "security",
+      "labelSegment": 0,
+      "labelDx": -60
+    },
+    {
+      "from": "dec",
+      "to": "arr",
+      "label": "退化：int[5] → int*"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "指针 vs 引用三大区别",
+      "items": [
+        "引用定义即初始化、终生绑定；没有空引用",
+        "指针可空、可改指向；到达需解引用 *p",
+        "sizeof(r) 跟随被别名对象（4），sizeof(p) 固定 8"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "const 从右往左读",
+      "items": [
+        "const int*：所指之物只读（低层 const）",
+        "int* const：指针本身只读（顶层 const）",
+        "static_assert(is_const_v<decltype(cpc)>) 为真即顶层"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "数组名 ≠ 指针",
+      "items": [
+        "sizeof(a)=20，退化为 int* 后是 8",
+        "表达式里退化（a+0、+a）；sizeof/&/decltype 不退化",
+        "&a 的类型是 int(*)[5]，与 int* 不是同一类型"
+      ]
+    }
+  ]
+}

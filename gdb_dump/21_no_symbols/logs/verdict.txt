@@ -1,0 +1,4 @@
+构建期：objcopy --only-keep-debug → strip → add-gnu-debuglink 三连
+部署期：裸二进制上线，.debug 文件只存符号服务器（不进生产机器）
+取证期：addr2line 直译 PC / gdb add-symbol-file / build-id 自动关联
+关键：core 的 PC 地址 + 分离符号 = 完整源码级断案——生产不需带符号

@@ -1,0 +1,161 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "vector 扩容搬运管线：noexcept 决定移动还是拷贝",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "expand",
+      "label": "扩容与逐元素决策"
+    },
+    {
+      "id": "buffers",
+      "label": "新旧缓冲区"
+    }
+  ],
+  "phases": [
+    {
+      "id": "grow",
+      "label": "触发",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "decide",
+      "label": "move_if_noexcept",
+      "fromCol": 2,
+      "toCol": 2,
+      "variant": "emphasis"
+    },
+    {
+      "id": "settle",
+      "label": "落位与收尾",
+      "fromCol": 3,
+      "toCol": 5
+    }
+  ],
+  "mainPath": [
+    "grow",
+    "alloc",
+    "ask",
+    "mv",
+    "done"
+  ],
+  "nodes": [
+    {
+      "id": "grow",
+      "lane": "expand",
+      "col": 0,
+      "type": "frontend",
+      "label": "push_back 满载",
+      "sublabel": "触发扩容",
+      "width": 104
+    },
+    {
+      "id": "alloc",
+      "lane": "expand",
+      "col": 1,
+      "type": "backend",
+      "label": "分配新缓冲区",
+      "sublabel": "容量通常 ×2"
+    },
+    {
+      "id": "ask",
+      "lane": "expand",
+      "col": 2,
+      "type": "security",
+      "label": "移动 noexcept？",
+      "tag": "逐元素询问",
+      "width": 116
+    },
+    {
+      "id": "mv",
+      "lane": "buffers",
+      "col": 3,
+      "type": "backend",
+      "label": "移动搬运",
+      "sublabel": "窃取指针，O(1)/元素",
+      "tag": "noexcept=true"
+    },
+    {
+      "id": "cp",
+      "lane": "buffers",
+      "col": 4,
+      "type": "backend",
+      "label": "拷贝搬运",
+      "sublabel": "逐个深拷贝，O(n)/元素",
+      "tag": "noexcept=false"
+    },
+    {
+      "id": "done",
+      "lane": "buffers",
+      "col": 5,
+      "type": "messagebus",
+      "label": "释放旧缓冲区",
+      "sublabel": "新元素全部就位"
+    }
+  ],
+  "edges": [
+    {
+      "from": "grow",
+      "to": "alloc"
+    },
+    {
+      "from": "alloc",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "mv",
+      "label": "是（本项目 MyString）",
+      "variant": "emphasis"
+    },
+    {
+      "from": "ask",
+      "to": "cp",
+      "label": "否（教学对照版）",
+      "variant": "security"
+    },
+    {
+      "from": "mv",
+      "to": "done"
+    },
+    {
+      "from": "cp",
+      "to": "done"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "实测计数（8 次 push）",
+      "items": [
+        "MyString：copy=0，move=15（8 push + 7 扩容搬运）",
+        "FragileString：move=8（仅 push），扩容 copy=7",
+        "唯一差别：移动构造是否标 noexcept"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "vector 只信 noexcept",
+      "items": [
+        "移动到一半抛异常会弄坏新旧两份",
+        "noexcept 承诺不抛，vector 才敢移动"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "隐式移动的抑制",
+      "items": [
+        "声明拷贝构造或析构 → 移动不再隐式生成",
+        "std::move 不报错也不移动，退化为拷贝"
+      ]
+    }
+  ]
+}

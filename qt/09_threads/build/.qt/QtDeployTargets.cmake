@@ -1,0 +1,5 @@
+set(__QT_DEPLOY_TARGETS "threads_demo;test_threads")
+set(__QT_DEPLOY_TARGET_threads_demo_FILE /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/09_threads/build/threads_demo)
+set(__QT_DEPLOY_TARGET_threads_demo_TYPE EXECUTABLE)
+set(__QT_DEPLOY_TARGET_test_threads_FILE /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/09_threads/build/test_threads)
+set(__QT_DEPLOY_TARGET_test_threads_TYPE EXECUTABLE)

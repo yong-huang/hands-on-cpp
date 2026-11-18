@@ -1,0 +1,20 @@
+           PID: 9533 (crashme)
+           UID: 501 (hyhit)
+           GID: 1000 (hyhit)
+        Signal: 11 (SEGV)
+     Timestamp: Tue 2026-11-17 17:09:15 UTC (16s ago)
+  Command Line: /home/hyhit.guest/work/crashme
+    Executable: /home/hyhit.guest/work/crashme
+ Control Group: /user.slice/user-501.slice/session-3.scope
+          Unit: session-3.scope
+         Slice: user-501.slice
+       Session: 3
+     Owner UID: 501 (hyhit)
+       Boot ID: 81427e1cab33426989b86bb9f81c0782
+    Machine ID: 2fefe8f18b65442f89ed1f44fe51577a
+      Hostname: lima-cka-vm
+       Storage: /var/lib/systemd/coredump/core.crashme.501.81427e1cab33426989b86bb9f81c0782.9533.1794935355000000.zst (present)
+  Size on Disk: 15.2K
+       Message: Process 9533 (crashme) of user 501 dumped core.
+                
+                Stack trace of thread 9533:

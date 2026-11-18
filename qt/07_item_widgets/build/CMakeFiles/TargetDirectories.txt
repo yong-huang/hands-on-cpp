@@ -1,0 +1,9 @@
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/07_item_widgets/build/CMakeFiles/music_demo.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/07_item_widgets/build/CMakeFiles/test_music.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/07_item_widgets/build/CMakeFiles/test.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/07_item_widgets/build/CMakeFiles/edit_cache.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/07_item_widgets/build/CMakeFiles/rebuild_cache.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/07_item_widgets/build/CMakeFiles/music_demo_autogen_timestamp_deps.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/07_item_widgets/build/CMakeFiles/music_demo_autogen.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/07_item_widgets/build/CMakeFiles/test_music_autogen_timestamp_deps.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/07_item_widgets/build/CMakeFiles/test_music_autogen.dir

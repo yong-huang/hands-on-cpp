@@ -1,0 +1,5 @@
+# Hashes of file build rules.
+3f140bf505588571db2b1a9465bb130d CMakeFiles/notepad_demo_autogen
+3f140bf505588571db2b1a9465bb130d CMakeFiles/test_notepad_autogen
+540ff8c73c1f42ae3523097fe8348d32 notepad_demo_autogen/timestamp
+515be7f4700149a4b5aef272766f8c14 test_notepad_autogen/timestamp

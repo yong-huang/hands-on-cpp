@@ -1,0 +1,5 @@
+第一次 free：块入 tcache 链首，偏移 8 写入随机 key
+第二次 free：glibc 发现块头 key 仍是 tcache 标识 → 遍历链表确认 → 判 double free
+结论：glibc 2.29+ 的 key 机制（2.34 起随机化）把'静默的双引用'变成确定性 abort（SIGABRT 134）
+core 里能复活错误消息吗？能——bt #5 的参数里就写着完整消息文本（malloc_printerr 的 str 参数）；
+消失的只是 stderr 的输出行为本身，消息与调用链都定格在 core 里

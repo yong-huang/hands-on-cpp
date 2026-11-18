@@ -1,0 +1,5 @@
+set(__QT_DEPLOY_TARGETS "painter_demo;test_canvas")
+set(__QT_DEPLOY_TARGET_painter_demo_FILE /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/10_painter/build/painter_demo)
+set(__QT_DEPLOY_TARGET_painter_demo_TYPE EXECUTABLE)
+set(__QT_DEPLOY_TARGET_test_canvas_FILE /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/10_painter/build/test_canvas)
+set(__QT_DEPLOY_TARGET_test_canvas_TYPE EXECUTABLE)

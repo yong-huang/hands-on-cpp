@@ -1,0 +1,4 @@
+throw → 无 catch → std::terminate() → 内建 abort() → SIGABRT → core
+bt 自底向上：pthread_kill/raise/abort（投递）→ terminate 处理帧 → throw 业务帧
+与 catch 的差别：异常没被处理就终止；catch 块里则由业务决定（记日志/降级/重抛）
+遗言价值：异常消息常含业务上下文（本案的余额与金额），core 复活它 = 少翻一层日志

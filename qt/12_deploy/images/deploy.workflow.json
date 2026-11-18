@@ -1,0 +1,40 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": { "title": "出厂三部曲：Release 构建、框架自含、原生启动", "quality_profile": "showcase", "locale": "zh-CN" },
+  "lanes": [
+    { "id": "build", "label": "构建与部署" },
+    { "id": "verify", "label": "产物验收" }
+  ],
+  "phases": [
+    { "id": "make", "label": "构建出壳", "fromCol": 0, "toCol": 1 },
+    { "id": "deploy", "label": "框架入列", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "prove", "label": "断言与启动", "fromCol": 4, "toCol": 5 }
+  ],
+  "mainPath": ["cmake", "app0", "mdt", "app1", "otool", "run"],
+  "nodes": [
+    { "id": "cmake", "lane": "build", "col": 0, "type": "frontend", "label": "cmake Release", "sublabel": "MACOSX_BUNDLE" },
+    { "id": "app0", "lane": "build", "col": 1, "type": "backend", "label": "未部署 .app", "sublabel": "brew 引用 4", "tag": "待部署" },
+    { "id": "mdt", "lane": "build", "col": 2, "type": "messagebus", "label": "macdeployqt", "sublabel": "拷框架修 rpath" },
+    { "id": "app1", "lane": "verify", "col": 3, "type": "backend", "label": "自含 .app", "sublabel": "Frameworks 12 框架" },
+    { "id": "otool", "lane": "verify", "col": 4, "type": "backend", "label": "otool 断言", "sublabel": "零 brew 引用" },
+    { "id": "run", "lane": "verify", "col": 5, "type": "external", "label": "原生启动", "sublabel": "cocoa 退出码 0", "tag": "真实用户路径" }
+  ],
+  "edges": [
+    { "from": "cmake", "to": "app0", "label": "构建产物", "variant": "emphasis" },
+    { "from": "app0", "to": "mdt", "label": "交给部署器", "variant": "emphasis" },
+    { "from": "mdt", "to": "app1", "label": "框架入列" },
+    { "from": "app1", "to": "otool", "label": "依赖断言" },
+    { "from": "otool", "to": "run", "label": "三断言连跑" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "macdeployqt 实测口径", "items": [
+      "12 个框架入列（QtWidgets/Gui/Core…），主二进制改 @rpath",
+      "输出里未用模块的 ERROR 行是良性噪音，退出码 0 才算数",
+      "offscreen 插件有意不部署：bundle 只带 cocoa，给真实用户" ] },
+    { "dot": "rose", "title": "断言口径", "items": [
+      "部署前 brew 引用 4 → 部署后 0，差值就是部署器的工作量",
+      "框架目录名不带 6：QtWidgets.framework（断言曾写错）",
+      "启动验收走 cocoa 原生路径，等价真实用户双击 .app" ] }
+  ]
+}

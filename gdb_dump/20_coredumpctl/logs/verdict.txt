@@ -1,0 +1,7 @@
+裸模式（项目 1-19）：core_pattern=core → core 文件落 cwd，gdb 手动对文件
+systemd-coredump：管道模式 → journald 收编 → coredumpctl 统一管理
+  list：崩溃登记表（时间/PID/信号）
+  info：单次崩溃的完整元数据
+  dump：导出为普通 core 文件（老手法全能用）
+  gdb：一键带符号调试会话（自动找二进制与 core）
+生产取舍：裸模式适合容器内自控；systemd-coredump 适合有 systemd 的宿主机/VM

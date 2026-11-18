@@ -1,0 +1,40 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": { "title": "批量缩放的跨线程旅程：入池、处理、回主线程", "quality_profile": "showcase", "locale": "zh-CN" },
+  "lanes": [
+    { "id": "main", "label": "主线程（窗口）" },
+    { "id": "pool", "label": "线程池（后台）" }
+  ],
+  "phases": [
+    { "id": "launch", "label": "启动与入池", "fromCol": 0, "toCol": 1 },
+    { "id": "work", "label": "并行处理", "fromCol": 2, "toCol": 3 },
+    { "id": "back", "label": "回主线程收尾", "fromCol": 4, "toCol": 5, "variant": "emphasis" }
+  ],
+  "mainPath": ["start", "pool", "cancel", "rec", "progress", "finished"],
+  "nodes": [
+    { "id": "start", "lane": "main", "col": 0, "type": "frontend", "label": "startBatch", "sublabel": "拆任务入池" },
+    { "id": "pool", "lane": "pool", "col": 1, "type": "backend", "label": "线程池并行", "sublabel": "QtConcurrent map" },
+    { "id": "cancel", "lane": "pool", "col": 2, "type": "backend", "label": "开工查旗标", "sublabel": "在途不受控", "tag": "取消点" },
+    { "id": "rec", "lane": "pool", "col": 3, "type": "backend", "label": "缩放+记录", "sublabel": "线程指针留证" },
+    { "id": "progress", "lane": "main", "col": 4, "type": "messagebus", "label": "计数信号", "sublabel": "回主线程刷新" },
+    { "id": "finished", "lane": "main", "col": 5, "type": "external", "label": "finished", "sublabel": "进度条全亮" }
+  ],
+  "edges": [
+    { "from": "start", "to": "pool", "label": "map 入池", "variant": "emphasis" },
+    { "from": "pool", "to": "cancel", "label": "每张开工前" },
+    { "from": "cancel", "to": "rec", "label": "未取消才处理" },
+    { "from": "rec", "to": "progress", "label": "完成计数", "variant": "emphasis" },
+    { "from": "progress", "to": "finished", "label": "计数到顶" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "线程亲缘纪律", "items": [
+      "worker 只碰数据（QImage），绝不碰 QWidget——GUI 类只在主线程",
+      "回主线程靠 QFutureWatcher 信号（跨线程自动排队投递）",
+      "实测：处理线程指针全 ≠ 主线程，finished 槽 == 主线程" ] },
+    { "dot": "rose", "title": "取消口径（实测 6/10）", "items": [
+      "旗标只在每张开工前查——在途任务不受控",
+      "取消窗口由线程池并发度决定：压到 2 线程才能测出半途取消",
+      "waitForFinished 会锁主线程事件循环，测试改用 qWait 自旋" ] }
+  ]
+}

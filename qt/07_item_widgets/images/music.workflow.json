@@ -1,0 +1,138 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "50 首曲目的三种展示：平铺、分组与播放列",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "views",
+      "label": "入口与两种视图"
+    },
+    {
+      "id": "interact",
+      "label": "交互出口"
+    }
+  ],
+  "phases": [
+    {
+      "id": "seed",
+      "label": "程序化填充",
+      "fromCol": 0,
+      "toCol": 2
+    },
+    {
+      "id": "use",
+      "label": "过滤与操作",
+      "fromCol": 3,
+      "toCol": 5,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "seed",
+    "table",
+    "filter"
+  ],
+  "nodes": [
+    {
+      "id": "seed",
+      "lane": "views",
+      "col": 0,
+      "type": "frontend",
+      "label": "seedLibrary",
+      "sublabel": "5×2×5=50 首"
+    },
+    {
+      "id": "table",
+      "lane": "views",
+      "col": 1,
+      "type": "backend",
+      "label": "QTableWidget",
+      "sublabel": "平铺三列"
+    },
+    {
+      "id": "tree",
+      "lane": "views",
+      "col": 2,
+      "type": "backend",
+      "label": "QTreeWidget",
+      "sublabel": "三级分组"
+    },
+    {
+      "id": "filter",
+      "lane": "interact",
+      "col": 3,
+      "type": "messagebus",
+      "label": "setRowHidden",
+      "sublabel": "可见 10/50",
+      "tag": "contains 匹配"
+    },
+    {
+      "id": "menu",
+      "lane": "interact",
+      "col": 4,
+      "type": "backend",
+      "label": "右键 action",
+      "sublabel": "标记喜欢/移除",
+      "tag": "编程可触发"
+    },
+    {
+      "id": "recent",
+      "lane": "interact",
+      "col": 5,
+      "type": "external",
+      "label": "QListWidget",
+      "sublabel": "双击进最近播放"
+    }
+  ],
+  "edges": [
+    {
+      "from": "seed",
+      "to": "table",
+      "label": "双写平铺",
+      "variant": "emphasis"
+    },
+    {
+      "from": "table",
+      "to": "filter",
+      "label": "textChanged 过滤",
+      "variant": "emphasis"
+    },
+    {
+      "from": "table",
+      "to": "menu",
+      "label": "customContextMenu"
+    },
+    {
+      "from": "table",
+      "to": "recent",
+      "label": "doubleClicked"
+    },
+    {
+      "from": "table",
+      "to": "tree",
+      "label": "同源双写分组"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "action 常驻的可测性",
+      "items": [
+        "QAction 构造期创建，真人右键与测试 trigger 同路径",
+        "菜单操作 currentRow：右键即 selectRow，编程即 selectRow"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "item 控件口径",
+      "items": [
+        "QTreeWidget 逐级 findOrCreateChild 建艺术家→专辑→曲目",
+        "过滤不改数据只 setRowHidden，rowCount 恒为 50"
+      ]
+    }
+  ]
+}

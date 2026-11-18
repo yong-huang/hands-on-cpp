@@ -1,0 +1,55 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Qt 构建与离屏运行管线：从 CMakeLists 到截图",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    { "id": "declare", "label": "构建声明" },
+    { "id": "buildtime", "label": "构建期（cmake + clang）" },
+    { "id": "runtime", "label": "运行期（offscreen 无头）" }
+  ],
+  "phases": [
+    { "id": "src", "label": "声明依赖", "fromCol": 0, "toCol": 0 },
+    { "id": "build", "label": "构建成可执行文件", "fromCol": 1, "toCol": 3 },
+    { "id": "run", "label": "无头运行与截图验收", "fromCol": 4, "toCol": 5, "variant": "emphasis" }
+  ],
+  "mainPath": ["cmakelists", "configure", "compile", "link", "app", "png"],
+  "nodes": [
+    { "id": "cmakelists", "lane": "declare", "col": 0, "type": "frontend", "label": "CMakeLists.txt", "sublabel": "声明 Qt6 依赖" },
+    { "id": "configure", "lane": "buildtime", "col": 1, "type": "backend", "label": "cmake 配置", "sublabel": "brew Qt 指路", "tag": "keg-only" },
+    { "id": "compile", "lane": "buildtime", "col": 2, "type": "backend", "label": "clang 编译", "sublabel": "Qt6 头路径" },
+    { "id": "link", "lane": "buildtime", "col": 3, "type": "messagebus", "label": "链接器", "sublabel": "兑现框架符号", "tag": "漏链接即报错" },
+    { "id": "app", "lane": "runtime", "col": 4, "type": "external", "label": "first_window", "sublabel": "无头运行", "tag": "offscreen" },
+    { "id": "png", "lane": "runtime", "col": 5, "type": "backend", "label": "grab 截图", "sublabel": "像素落盘 PNG" }
+  ],
+  "edges": [
+    { "from": "cmakelists", "to": "configure", "label": "cmake 读取声明" },
+    { "from": "configure", "to": "compile", "label": "生成 build/ 工程" },
+    { "from": "compile", "to": "link", "label": "提交 main.cpp.o" },
+    { "from": "link", "to": "app", "label": "链入 Qt6::Widgets", "variant": "emphasis" },
+    { "from": "app", "to": "png", "label": "点击 → grab → save", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Qt6::Widgets 的三合一职责",
+      "items": [
+        "头文件路径（编译期）+ 框架链接（链接期）+ 宏定义，随 target 一次传入",
+        "本实验只摘走链接职责：编译通过、链接爆 undefined symbols",
+        "QApplication::exec / 构造 / 析构三张欠条全部落在 _main"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "offscreen 无头验收",
+      "items": [
+        "QT_QPA_PLATFORM=offscreen 用软件平台替代 Cocoa，无窗口也能跑事件循环",
+        "grab() 照样拿到真实像素，截图落盘供目检",
+        "断言全自动：标题断言 + 截图存在性，失败即非零退出"
+      ]
+    }
+  ]
+}

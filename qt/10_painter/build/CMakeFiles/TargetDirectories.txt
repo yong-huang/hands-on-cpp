@@ -1,0 +1,9 @@
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/10_painter/build/CMakeFiles/painter_demo.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/10_painter/build/CMakeFiles/test_canvas.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/10_painter/build/CMakeFiles/test.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/10_painter/build/CMakeFiles/edit_cache.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/10_painter/build/CMakeFiles/rebuild_cache.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/10_painter/build/CMakeFiles/painter_demo_autogen_timestamp_deps.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/10_painter/build/CMakeFiles/painter_demo_autogen.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/10_painter/build/CMakeFiles/test_canvas_autogen_timestamp_deps.dir
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/10_painter/build/CMakeFiles/test_canvas_autogen.dir

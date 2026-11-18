@@ -1,0 +1,171 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "AB-BA 死锁：watchdog 拍照与等待环取证",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "laneT1",
+      "label": "T1 · 先锁 A"
+    },
+    {
+      "id": "laneT2",
+      "label": "T2 · 先锁 B"
+    },
+    {
+      "id": "laneV",
+      "label": "watchdog 与取证"
+    }
+  ],
+  "phases": [
+    {
+      "id": "hold",
+      "label": "各持一锁",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "wait",
+      "label": "互等成环",
+      "fromCol": 1,
+      "toCol": 1
+    },
+    {
+      "id": "solve",
+      "label": "拍照与断案",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "t1hold",
+    "waitB",
+    "watchdog",
+    "bequest"
+  ],
+  "nodes": [
+    {
+      "id": "t1hold",
+      "lane": "laneT1",
+      "col": 0,
+      "type": "security",
+      "label": "T1 持有 A",
+      "sublabel": "去拿 B",
+      "width": 104
+    },
+    {
+      "id": "waitB",
+      "lane": "laneT1",
+      "col": 1,
+      "type": "backend",
+      "label": "卡在 :19",
+      "sublabel": "futex 等 mutex B",
+      "width": 108
+    },
+    {
+      "id": "t2hold",
+      "lane": "laneT2",
+      "col": 0,
+      "type": "security",
+      "label": "T2 持有 B",
+      "sublabel": "去拿 A",
+      "width": 104
+    },
+    {
+      "id": "waitA",
+      "lane": "laneT2",
+      "col": 1,
+      "type": "backend",
+      "label": "卡在 :28",
+      "sublabel": "futex 等 mutex A",
+      "width": 108
+    },
+    {
+      "id": "watchdog",
+      "lane": "laneV",
+      "col": 1,
+      "type": "backend",
+      "label": "watchdog 5s 超时",
+      "sublabel": "判定死锁 → abort",
+      "tag": "拍照点",
+      "width": 128
+    },
+    {
+      "id": "bequest",
+      "lane": "laneV",
+      "col": 2,
+      "type": "database",
+      "label": "SIGABRT core",
+      "sublabel": "全线程互等现场定格",
+      "width": 124
+    },
+    {
+      "id": "owner",
+      "lane": "laneV",
+      "col": 3,
+      "type": "external",
+      "label": "__owner 对账",
+      "sublabel": "A→LWP17(T2) · B→LWP18(T1)",
+      "tag": "等待环闭合",
+      "width": 136
+    }
+  ],
+  "edges": [
+    {
+      "from": "t1hold",
+      "to": "waitB",
+      "label": "lock(B)"
+    },
+    {
+      "from": "t2hold",
+      "to": "waitA",
+      "label": "lock(A)"
+    },
+    {
+      "from": "t1hold",
+      "to": "watchdog",
+      "label": "5 秒无进展"
+    },
+    {
+      "from": "watchdog",
+      "to": "bequest",
+      "label": "abort 转储"
+    },
+    {
+      "from": "bequest",
+      "to": "owner",
+      "label": "mutex 取证",
+      "variant": "emphasis"
+    },
+    {
+      "from": "waitB",
+      "to": "watchdog",
+      "label": "5 秒无进展",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "死锁为什么没有 core（默认）",
+      "items": [
+        "死锁不产生任何信号：两个线程都活着，只是互相等",
+        "默认处置=永远等下去，进程没有终点的挂起",
+        "watchdog 超时 abort 主动拍照——本案 core 的来源"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "三步断案法",
+      "items": [
+        "thread apply all bt：两线程各卡在第二个 lock 上 → AB-BA 环状等待",
+        "mutex.__owner 字段 = 持有人 LWP：A→T2、B→T1，等待环闭合",
+        "修复：加锁顺序统一 / trylock 超时 fallback / 缩小锁粒度"
+      ]
+    }
+  ]
+}

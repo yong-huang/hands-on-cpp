@@ -1,0 +1,158 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "vptr 被破坏的两种崩法：读表崩与跳转崩",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "laneS",
+      "label": "smash 案 · 伪造假表"
+    },
+    {
+      "id": "laneD",
+      "label": "dtor 案 · 析构后调用"
+    },
+    {
+      "id": "laneV",
+      "label": "取证与修复"
+    }
+  ],
+  "phases": [
+    {
+      "id": "smash",
+      "label": "破坏 vptr",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "hit",
+      "label": "虚调用",
+      "fromCol": 1,
+      "toCol": 1
+    },
+    {
+      "id": "solve",
+      "label": "取证",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "smashop",
+    "jump",
+    "verdict",
+    "fix"
+  ],
+  "nodes": [
+    {
+      "id": "smashop",
+      "lane": "laneS",
+      "col": 0,
+      "type": "security",
+      "label": "vptr → 伪造假表",
+      "sublabel": "静态内存 · 表项 0x5a5a…58",
+      "tag": "案发行",
+      "width": 136
+    },
+    {
+      "id": "jump",
+      "lane": "laneS",
+      "col": 1,
+      "type": "backend",
+      "label": "查表 → br 签名",
+      "sublabel": "读表成功 · 跳进垃圾",
+      "tag": "无名帧 #0",
+      "width": 136
+    },
+    {
+      "id": "delop",
+      "lane": "laneD",
+      "col": 0,
+      "type": "security",
+      "label": "双 delete 后调用",
+      "sublabel": "vptr 槽位 = tcache next",
+      "tag": "堆外垃圾地址",
+      "width": 136
+    },
+    {
+      "id": "load",
+      "lane": "laneD",
+      "col": 1,
+      "type": "backend",
+      "label": "读表即崩",
+      "sublabel": "pc 停在 main（命名帧）",
+      "tag": "#0 main :18",
+      "width": 128
+    },
+    {
+      "id": "verdict",
+      "lane": "laneV",
+      "col": 2,
+      "type": "backend",
+      "label": "两种 #0 都能定性",
+      "sublabel": "x/i $pc · pc 形态 · 签名回指",
+      "width": 140
+    },
+    {
+      "id": "fix",
+      "lane": "laneV",
+      "col": 3,
+      "type": "external",
+      "label": "修复分向",
+      "sublabel": "远离裸写 · 置空 · 智能指针",
+      "width": 128
+    }
+  ],
+  "edges": [
+    {
+      "from": "smashop",
+      "to": "jump",
+      "label": "虚调用"
+    },
+    {
+      "from": "jump",
+      "to": "verdict",
+      "label": "SIGSEGV core"
+    },
+    {
+      "from": "delop",
+      "to": "load",
+      "label": "查表"
+    },
+    {
+      "from": "load",
+      "to": "verdict",
+      "label": "SIGSEGV core"
+    },
+    {
+      "from": "verdict",
+      "to": "fix",
+      "label": "分向修复",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "为什么 smash 是无名帧而 dtor 不是",
+      "items": [
+        "smash：vptr 指向可读的假表——读表成功，表项是签名 → br 进垃圾 → pc 落在 0x5a5a…58（无名帧）",
+        "dtor：vptr 槽位被 tcache next 顶替（堆外垃圾地址）——读表这一步就 SIGSEGV，pc 停在 main",
+        "两种 #0 都可定性：无名帧看 pc 形态，命名帧看崩在哪条 ld"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "取证与修复",
+      "items": [
+        "x/i $pc 看崩在哪条指令；pc 形态（签名/堆元数据）回指写入者",
+        "x/1gx this 对比正常对象的 vptr（应指向 .rodata 的 vtable）",
+        "修复：虚函数对象远离 memset/裸指针写；delete 后置 nullptr；智能指针管多态对象"
+      ]
+    }
+  ]
+}

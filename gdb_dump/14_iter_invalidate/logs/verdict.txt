@@ -1,0 +1,4 @@
+vector erase：被删点及之后的迭代器全部失效——用返回值接新起点 it = v.erase(it)
+vector push_back/insert：扩容即整体搬移——所有迭代器/指针/引用全失效
+倍增预留：reserve(n) 一次到位，后续 push_back 不再搬移
+修复方向：erase 用返回值；扩容场景先 reserve 或按下标访问

@@ -1,0 +1,152 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "一次勾选的 Model/View 闭环",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "mp",
+      "label": "模型与代理"
+    },
+    {
+      "id": "vi",
+      "label": "视图与交互"
+    }
+  ],
+  "phases": [
+    {
+      "id": "fill",
+      "label": "万行装载",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "pipe",
+      "label": "代理管道",
+      "fromCol": 1,
+      "toCol": 2
+    },
+    {
+      "id": "loop",
+      "label": "勾选闭环",
+      "fromCol": 3,
+      "toCol": 5,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "tasks",
+    "proxy",
+    "list",
+    "click",
+    "setdata",
+    "changed"
+  ],
+  "nodes": [
+    {
+      "id": "tasks",
+      "lane": "mp",
+      "col": 0,
+      "type": "frontend",
+      "label": "万行任务",
+      "sublabel": "addTasks 装载"
+    },
+    {
+      "id": "proxy",
+      "lane": "mp",
+      "col": 1,
+      "type": "backend",
+      "label": "QSortFilter",
+      "sublabel": "正则+sortRole"
+    },
+    {
+      "id": "list",
+      "lane": "vi",
+      "col": 2,
+      "type": "external",
+      "label": "QListView",
+      "sublabel": "只认代理"
+    },
+    {
+      "id": "click",
+      "lane": "vi",
+      "col": 3,
+      "type": "backend",
+      "label": "勾选复选框",
+      "sublabel": "QTest 或真人"
+    },
+    {
+      "id": "setdata",
+      "lane": "vi",
+      "col": 4,
+      "type": "backend",
+      "label": "setData",
+      "sublabel": "映射回源模型"
+    },
+    {
+      "id": "changed",
+      "lane": "mp",
+      "col": 5,
+      "type": "messagebus",
+      "label": "dataChanged",
+      "sublabel": "视图自动刷新",
+      "tag": "闭环信号"
+    }
+  ],
+  "edges": [
+    {
+      "from": "tasks",
+      "to": "proxy",
+      "label": "setSourceModel",
+      "variant": "emphasis"
+    },
+    {
+      "from": "proxy",
+      "to": "list",
+      "label": "setModel",
+      "variant": "emphasis"
+    },
+    {
+      "from": "list",
+      "to": "click",
+      "label": "显示与点击"
+    },
+    {
+      "from": "click",
+      "to": "setdata",
+      "label": "mapFromSource 回写"
+    },
+    {
+      "from": "setdata",
+      "to": "changed",
+      "label": "emit 通知",
+      "variant": "emphasis"
+    },
+    {
+      "from": "changed",
+      "to": "list",
+      "label": "刷新显示"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "角色即接口",
+      "items": [
+        "视图按角色要数据：DisplayRole 显示、CheckStateRole 勾选",
+        "自定义角色（TitleRole…）供搜索与排序定向取值"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "写入闭环（实测 6 倍差）",
+      "items": [
+        "setData 写完必发 dataChanged，漏发视图不刷新",
+        "proxy 上 setData 自动 mapToSource，源模型无感"
+      ]
+    }
+  ]
+}

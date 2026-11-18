@@ -1,0 +1,53 @@
+==52== Memcheck, a memory error detector
+==52== Copyright (C) 2002-2022, and GNU GPL'd, by Julian Seward et al.
+==52== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==52== Command: ./build/uaf_reuse
+==52== 
+A 分配并初始化: user=alice uid=1001 logout=0x108918
+==52== Invalid read of size 8
+==52==    at 0x1089D4: main (uaf_reuse.c:23)
+==52==  Address 0x4a7e040 is 0 bytes inside a block of size 32 free'd
+==52==    at 0x48882A8: free (in /usr/libexec/valgrind/vgpreload_memcheck-arm64-linux.so)
+==52==    by 0x1089CF: main (uaf_reuse.c:22)
+==52==  Block was alloc'd at
+==52==    at 0x4885250: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-arm64-linux.so)
+==52==    by 0x108963: main (uaf_reuse.c:16)
+==52== 
+B free 后前8字节: 0x0000006563696c61（tcache next 元数据，'alice' 已没了）
+C 同尺寸再分配: 拿到别的块（v=0x4a7e0a0 s=0x4a7e040）
+==52== Invalid read of size 8
+==52==    at 0x108A68: main (uaf_reuse.c:35)
+==52==  Address 0x4a7e058 is 24 bytes inside a block of size 32 free'd
+==52==    at 0x48882A8: free (in /usr/libexec/valgrind/vgpreload_memcheck-arm64-linux.so)
+==52==    by 0x1089CF: main (uaf_reuse.c:22)
+==52==  Block was alloc'd at
+==52==    at 0x4885250: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-arm64-linux.so)
+==52==    by 0x108963: main (uaf_reuse.c:16)
+==52== 
+D 新主人覆写后 s->logout = 0x108918（签名值）
+==52== Invalid read of size 8
+==52==    at 0x108A80: main (uaf_reuse.c:37)
+==52==  Address 0x4a7e058 is 24 bytes inside a block of size 32 free'd
+==52==    at 0x48882A8: free (in /usr/libexec/valgrind/vgpreload_memcheck-arm64-linux.so)
+==52==    by 0x1089CF: main (uaf_reuse.c:22)
+==52==  Block was alloc'd at
+==52==    at 0x4885250: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-arm64-linux.so)
+==52==    by 0x108963: main (uaf_reuse.c:16)
+==52== 
+logout called
+永远不会执行
+==52== 
+==52== HEAP SUMMARY:
+==52==     in use at exit: 32 bytes in 1 blocks
+==52==   total heap usage: 2 allocs, 1 frees, 64 bytes allocated
+==52== 
+==52== LEAK SUMMARY:
+==52==    definitely lost: 32 bytes in 1 blocks
+==52==    indirectly lost: 0 bytes in 0 blocks
+==52==      possibly lost: 0 bytes in 0 blocks
+==52==    still reachable: 0 bytes in 0 blocks
+==52==         suppressed: 0 bytes in 0 blocks
+==52== Rerun with --leak-check=full to see details of leaked memory
+==52== 
+==52== For lists of detected and suppressed errors, rerun with: -s
+==52== ERROR SUMMARY: 3 errors from 3 contexts (suppressed: 0 from 0)

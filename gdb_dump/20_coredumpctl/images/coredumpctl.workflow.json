@@ -1,0 +1,168 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "core 管家两种形态：裸 core_pattern vs systemd-coredump",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "laneA",
+      "label": "裸模式（项目 1-19）"
+    },
+    {
+      "id": "laneB",
+      "label": "systemd-coredump 模式"
+    },
+    {
+      "id": "laneV",
+      "label": "取用与取舍"
+    }
+  ],
+  "phases": [
+    {
+      "id": "crash",
+      "label": "进程崩溃",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "store",
+      "label": "转储去向",
+      "fromCol": 1,
+      "toCol": 1
+    },
+    {
+      "id": "use",
+      "label": "取用",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "crashB",
+    "journal",
+    "ctl",
+    "gdbstep",
+    "verdict"
+  ],
+  "nodes": [
+    {
+      "id": "crashA",
+      "lane": "laneA",
+      "col": 0,
+      "type": "frontend",
+      "label": "进程崩溃",
+      "sublabel": "SIGSEGV",
+      "width": 104
+    },
+    {
+      "id": "crashB",
+      "lane": "laneB",
+      "col": 0,
+      "type": "backend",
+      "label": "core_pattern 管道",
+      "sublabel": "SIGSEGV → 管道模式接管",
+      "tag": "journald 收编",
+      "width": 140
+    },
+    {
+      "id": "corefile",
+      "lane": "laneA",
+      "col": 1,
+      "type": "database",
+      "label": "core 文件落 cwd",
+      "sublabel": "gdb 手动对文件",
+      "width": 128
+    },
+    {
+      "id": "journal",
+      "lane": "laneB",
+      "col": 1,
+      "type": "database",
+      "label": "zstd 压缩入库",
+      "sublabel": "/var/lib/systemd/coredump",
+      "width": 136
+    },
+    {
+      "id": "ctl",
+      "lane": "laneB",
+      "col": 2,
+      "type": "backend",
+      "label": "coredumpctl",
+      "sublabel": "list / info / dump / gdb",
+      "tag": "四连",
+      "width": 124
+    },
+    {
+      "id": "gdbstep",
+      "lane": "laneB",
+      "col": 3,
+      "type": "external",
+      "label": "一键调试会话",
+      "sublabel": "自动找二进制与 core",
+      "width": 128
+    },
+    {
+      "id": "verdict",
+      "lane": "laneV",
+      "col": 3,
+      "type": "backend",
+      "label": "生产取舍",
+      "sublabel": "容器自控 vs systemd 宿主",
+      "width": 128
+    }
+  ],
+  "edges": [
+    {
+      "from": "crashA",
+      "to": "corefile",
+      "label": "内核直写"
+    },
+    {
+      "from": "crashB",
+      "to": "journal",
+      "label": "zstd 入库"
+    },
+    {
+      "from": "journal",
+      "to": "ctl",
+      "label": "登记"
+    },
+    {
+      "from": "ctl",
+      "to": "gdbstep",
+      "label": "coredumpctl gdb",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gdbstep",
+      "to": "verdict",
+      "label": "管家"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "coredumpctl 四连",
+      "items": [
+        "list：崩溃登记表（时间/PID/信号/存储状态）",
+        "info：单次崩溃完整元数据（cgroup/boot id/栈摘要）",
+        "dump -o：导出为普通 core 文件（项目 1-19 的 gdb 手法全能用）",
+        "gdb：一键带符号调试会话（自动找二进制与 core，bt 直达业务行）",
+        "裸模式（项目 1-19）的 core 文件格式与导出的完全一致——老手法无缝衔接"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "生产取舍",
+      "items": [
+        "有 systemd 的宿主机/VM：systemd-coredump 是默认管家（zstd 压缩/保留策略/journal 联动）",
+        "容器内自控：裸 core_pattern 更直接（core 文件落自己声明的路径）",
+        "两者导出的 core 文件格式相同——老手法全能无缝衔接"
+      ]
+    }
+  ]
+}

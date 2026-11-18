@@ -1,0 +1,22 @@
+[  0%] Built target signal_meta_demo_autogen_timestamp_deps
+[ 12%] Automatic MOC for target signal_meta_demo
+[ 12%] Built target signal_meta_demo_autogen
+[ 25%] Building CXX object CMakeFiles/signal_meta_demo.dir/signal_meta_demo_autogen/mocs_compilation.cpp.o
+[ 37%] Building CXX object CMakeFiles/signal_meta_demo.dir/main.cpp.o
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/02_signal_meta/build-broken-src/main.cpp:3:
+In file included from /opt/homebrew/opt/qt/include/QtWidgets/QApplication:1:
+In file included from /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qapplication.h:9:
+In file included from /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcoreapplication.h:11:
+In file included from /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcoreevent.h:8:
+In file included from /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qbasictimer.h:9:
+In file included from /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qabstracteventdispatcher.h:8:
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qobject.h:253:23: error: static assertion failed due to requirement 'QtPrivate::HasQ_OBJECT_Macro<TemperatureConverter>::Value': No Q_OBJECT in the class with the signal
+  253 |         static_assert(QtPrivate::HasQ_OBJECT_Macro<typename SignalType::Object>::Value,
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/02_signal_meta/build-broken-src/main.cpp:31:14: note: in instantiation of function template specialization 'QObject::connect<void (TemperatureConverter::*)(double), (lambda at /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/02_signal_meta/build-broken-src/main.cpp:32:22)>' requested here
+   31 |     QObject::connect(&conv, &TemperatureConverter::converted, &w,
+      |              ^
+1 error generated.
+make[2]: *** [CMakeFiles/signal_meta_demo.dir/main.cpp.o] Error 1
+make[1]: *** [CMakeFiles/signal_meta_demo.dir/all] Error 2
+make: *** [all] Error 2

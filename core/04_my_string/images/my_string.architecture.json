@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "浅拷贝 vs 深拷贝：指针复制与内容复制，两种内存结局",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "components": [
+    {
+      "id": "a",
+      "type": "frontend",
+      "label": "BadString a",
+      "sublabel": "char* data 成员",
+      "tag": "浅拷贝",
+      "pos": [
+        110,
+        80
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "b",
+      "type": "frontend",
+      "label": "BadString b = a",
+      "sublabel": "默认拷贝＝复制指针值",
+      "tag": "浅拷贝",
+      "pos": [
+        110,
+        210
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "s1",
+      "type": "frontend",
+      "label": "MyString s1",
+      "sublabel": "拷贝构造深拷贝",
+      "tag": "深拷贝",
+      "pos": [
+        110,
+        340
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "frontend",
+      "label": "MyString s2 = s1",
+      "sublabel": "new 自己的内存＋复制内容",
+      "tag": "深拷贝",
+      "pos": [
+        110,
+        470
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "shared",
+      "type": "database",
+      "label": "同一块堆内存",
+      "sublabel": "两个析构各 delete 一次",
+      "tag": "double-free",
+      "pos": [
+        780,
+        100
+      ],
+      "size": [
+        220,
+        62
+      ]
+    },
+    {
+      "id": "own1",
+      "type": "database",
+      "label": "s1 的内存",
+      "sublabel": "hello",
+      "pos": [
+        780,
+        290
+      ],
+      "size": [
+        220,
+        62
+      ]
+    },
+    {
+      "id": "own2",
+      "type": "database",
+      "label": "s2 的内存",
+      "sublabel": "Xello（改这不动那）",
+      "pos": [
+        780,
+        470
+      ],
+      "size": [
+        220,
+        62
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "对象（栈上，各持一个 char* 句柄）",
+      "wraps": [
+        "a",
+        "b",
+        "s1",
+        "s2"
+      ],
+      "pad": 18
+    },
+    {
+      "kind": "region",
+      "label": "堆内存块（delete 的目标）",
+      "wraps": [
+        "shared",
+        "own1",
+        "own2"
+      ],
+      "pad": 18
+    }
+  ],
+  "connections": [
+    {
+      "from": "a",
+      "to": "shared",
+      "label": "指针原样复制",
+      "variant": "security"
+    },
+    {
+      "from": "b",
+      "to": "shared",
+      "label": "指向同一块",
+      "variant": "security"
+    },
+    {
+      "from": "s1",
+      "to": "own1",
+      "label": "new ＋ memcpy",
+      "variant": "emphasis"
+    },
+    {
+      "from": "s2",
+      "to": "own2",
+      "label": "new ＋ memcpy",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "三法则",
+      "items": [
+        "写了析构、拷贝构造、拷贝赋值之一，三个都要写",
+        "拷贝构造参数必须 const 引用：传值＝无限递归，编译器拒绝",
+        "operator= 四步：自赋值检查 → 先 new → 再 delete → 返回引用"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "浅拷贝的两处爆点",
+      "items": [
+        "双重释放：两个析构对同一块内存各 delete 一次",
+        "悬空读：一方释放后，另一方还在用",
+        "ASan 报告名：double-free / heap-use-after-free"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+[120301.555305] oom_demo invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+[120301.556948] oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=cbc3fb5901f850bf303075080831bc05088a5b71f51f46c6a83408ad10cbe9c3,mems_allowed=0,oom_memcg=/scon/container/01GQQVF6C60000000000DOCKER.uuvv17/child/docker/cbc3fb5901f850bf303075080831bc05088a5b71f51f46c6a83408ad10cbe9c3,task_memcg=/scon/container/01GQQVF6C60000000000DOCKER.uuvv17/child/docker/cbc3fb5901f850bf303075080831bc05088a5b71f51f46c6a83408ad10cbe9c3,task=oom_demo,pid=2579772,uid=0
+[120301.557032] Memory cgroup out of memory: Killed process 2579772 (oom_demo) total-vm:231668kB, anon-rss:101704kB, file-rss:1124kB, shmem-rss:0kB, UID:0 pgtables:448kB oom_score_adj:0

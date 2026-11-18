@@ -1,0 +1,170 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "同一份 vector 越界代码的两种命运：release 裸奔 vs 断言拦截",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "laneR",
+      "label": "release 版（-O2 默认）"
+    },
+    {
+      "id": "laneA",
+      "label": "assert 版（-D_GLIBCXX_ASSERTIONS）"
+    },
+    {
+      "id": "laneV",
+      "label": "三档检查对照"
+    }
+  ],
+  "phases": [
+    {
+      "id": "run",
+      "label": "越界循环",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "hit",
+      "label": "撞线",
+      "fromCol": 1,
+      "toCol": 1
+    },
+    {
+      "id": "verdict",
+      "label": "定性对照",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "loopR",
+    "segv",
+    "table",
+    "verdict"
+  ],
+  "nodes": [
+    {
+      "id": "loopR",
+      "lane": "laneR",
+      "col": 0,
+      "type": "frontend",
+      "label": "v[i] 越界循环",
+      "sublabel": "i 到 100 万，size=3",
+      "width": 120
+    },
+    {
+      "id": "segv",
+      "lane": "laneR",
+      "col": 1,
+      "type": "database",
+      "label": "SIGSEGV core",
+      "sublabel": "bt #0 main :11 直接崩",
+      "tag": "裸奔 139",
+      "width": 124
+    },
+    {
+      "id": "loopA",
+      "lane": "laneA",
+      "col": 0,
+      "type": "frontend",
+      "label": "同一份源码",
+      "sublabel": "只差编译开关",
+      "width": 116
+    },
+    {
+      "id": "assert",
+      "lane": "laneA",
+      "col": 1,
+      "type": "security",
+      "label": "断言拦截 SIGABRT",
+      "sublabel": "Assertion '__n < size' failed",
+      "tag": "134",
+      "width": 136
+    },
+    {
+      "id": "chain",
+      "lane": "laneA",
+      "col": 2,
+      "type": "backend",
+      "label": "abort 链回溯",
+      "sublabel": "__glibcxx_assert_fail → [] → main",
+      "width": 144
+    },
+    {
+      "id": "table",
+      "lane": "laneV",
+      "col": 2,
+      "type": "backend",
+      "label": "三档检查",
+      "sublabel": "[] 零检查 / ASSERTIONS / .at()",
+      "width": 128
+    },
+    {
+      "id": "verdict",
+      "lane": "laneV",
+      "col": 3,
+      "type": "external",
+      "label": "debug/release 之谜",
+      "sublabel": "同一行号两种防线对照",
+      "width": 140
+    }
+  ],
+  "edges": [
+    {
+      "from": "loopR",
+      "to": "segv",
+      "label": "踩进未映射区"
+    },
+    {
+      "from": "loopA",
+      "to": "assert",
+      "label": "i=3 当场拦下"
+    },
+    {
+      "from": "assert",
+      "to": "chain",
+      "label": "abort 转储"
+    },
+    {
+      "from": "segv",
+      "to": "table",
+      "label": "bt 定位 :11"
+    },
+    {
+      "from": "chain",
+      "to": "table",
+      "label": "断言行同源",
+      "variant": "emphasis"
+    },
+    {
+      "from": "table",
+      "to": "verdict",
+      "label": "对照定性"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "两种 #0 形态的读法",
+      "items": [
+        "release：#0 直接是 main :11（operator[] 内联进 main，崩点即案发行）",
+        "assert：#0 pthread_kill → #4 __glibcxx_assert_fail → #5 operator[]（__n=0）→ #7 main :11",
+        "两条链都落在同一行源码 —— 同一案发行，两种防线"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "为什么 debug 能跑 release 崩",
+      "items": [
+        "debug 构建常带 _GLIBCXX_ASSERTIONS 或 _DEBUG：越界当场拦，看似能跑",
+        "release 零检查：越界读会拿到垃圾值，有时不崩、崩时已远",
+        "CI 建议开 _GLIBCXX_ASSERTIONS 的 release 构建做冒烟"
+      ]
+    }
+  ]
+}

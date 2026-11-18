@@ -1,0 +1,40 @@
+{
+  "schema_version": 2, "diagram_type": "workflow",
+  "meta": {"title": "signal handler 内崩溃：双层帧结构与 safe 白名单", "quality_profile": "showcase", "locale": "zh-CN"},
+  "lanes": [
+    {"id": "laneMain", "label": "主栈（信号前）"},
+    {"id": "laneH", "label": "handler 执行层"},
+    {"id": "laneV", "label": "取证与规则"}
+  ],
+  "phases": [
+    {"id": "wait", "label": "挂起等信号", "fromCol": 0, "toCol": 0},
+    {"id": "handler", "label": "handler 执行", "fromCol": 1, "toCol": 2},
+    {"id": "solve", "label": "断案", "fromCol": 3, "toCol": 4, "variant": "emphasis"}
+  ],
+  "mainPath": ["pause", "handlerframe", "crash", "verdict", "fix"],
+  "nodes": [
+    {"id": "pause", "lane": "laneMain", "col": 0, "type": "frontend", "label": "pause() 挂起", "sublabel": "等 SIGUSR1", "width": 112},
+    {"id": "handlerframe", "lane": "laneH", "col": 1, "type": "backend", "label": "signal 帧插入", "sublabel": "bt 的 <signal handler called>", "tag": "内核插的墙", "width": 136},
+    {"id": "crash", "lane": "laneH", "col": 2, "type": "security", "label": "handler 内崩点", "sublabel": "printf 违规后 NULL 解引用", "tag": "sig_handler.c:11", "width": 136},
+    {"id": "verdict", "lane": "laneV", "col": 3, "type": "backend", "label": "双层帧断案", "sublabel": "主栈 → 墙 → handler 三段解读", "width": 132},
+    {"id": "fix", "lane": "laneV", "col": 4, "type": "external", "label": "正确姿势", "sublabel": "volatile sig_atomic_t 标志", "tag": "unsafe 白名单", "width": 132}
+  ],
+  "edges": [
+    {"from": "pause", "to": "handlerframe", "label": "SIGUSR1 到达"},
+    {"from": "handlerframe", "to": "crash", "label": "进入 handler"},
+    {"from": "crash", "to": "verdict", "label": "SIGSEGV core"},
+    {"from": "verdict", "to": "fix", "label": "规则落地", "variant": "emphasis"}
+  ],
+  "cards": [
+    {"dot": "cyan", "title": "双层帧怎么读", "items": [
+      "#0 bad_handler :11（handler 崩点）",
+      "#1 <signal handler called>——内核在主栈与 handler 之间插的过渡帧",
+      "#2 __libc_pause / #3 main——信号打断前的主栈现场，完好保真"
+    ]},
+    {"dot": "rose", "title": "async-signal-safe 白名单纪律", "items": [
+      "printf/malloc 持有内部锁——信号打断持锁线程后重入即死锁或崩溃",
+      "handler 只写 volatile sig_atomic_t 标志（safe 白名单成员）",
+      "重活交回主循环：标志轮询或 sigwait 同步等待模型"
+    ]}
+  ]
+}

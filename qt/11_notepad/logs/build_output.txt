@@ -1,0 +1,257 @@
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build
+[  0%] Built target notepad_demo_autogen_timestamp_deps
+[ 12%] Automatic MOC for target notepad_demo
+[ 12%] Built target notepad_demo_autogen
+[ 25%] Building CXX object CMakeFiles/notepad_demo.dir/notepad_demo_autogen/mocs_compilation.cpp.o
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/mocs_compilation.cpp:3:
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/EWIEGA46WW/moc_notepad.cpp:9:
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/EWIEGA46WW/../../../notepad.h:159:13: warning: 'addAction' is deprecated: Use addAction(text, shortcut, object, slot) instead. [-Wdeprecated-declarations]
+  159 |         fm->addAction("新建", this, &Notepad::newFile, QKeySequence::New);
+      |             ^
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmenu.h:79:9: note: 'addAction' has been explicitly marked deprecated here
+   79 |         addAction(const QString &text, const Obj *object, Func1 slot,
+      |         ^
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/mocs_compilation.cpp:3:
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/EWIEGA46WW/moc_notepad.cpp:9:
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/EWIEGA46WW/../../../notepad.h:159:13: warning: 'addAction<Notepad, void (Notepad::*)()>' is deprecated: Use addAction(text, shortcut, object, slot) instead. [-Wdeprecated-declarations]
+  159 |         fm->addAction("新建", this, &Notepad::newFile, QKeySequence::New);
+      |             ^
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmenu.h:76:5: note: 'addAction<Notepad, void (Notepad::*)()>' has been explicitly marked deprecated here
+   76 |     QT_DEPRECATED_VERSION_X_6_4("Use addAction(text, shortcut, object, slot) instead.")
+      |     ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:180:44: note: expanded from macro 'QT_DEPRECATED_VERSION_X_6_4'
+  180 | # define QT_DEPRECATED_VERSION_X_6_4(text) QT_DEPRECATED_X(text)
+      |                                            ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:32:33: note: expanded from macro 'QT_DEPRECATED_X'
+   32 | #  define QT_DEPRECATED_X(text) Q_DECL_DEPRECATED_X(text)
+      |                                 ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcompilerdetection.h:1018:36: note: expanded from macro 'Q_DECL_DEPRECATED_X'
+ 1018 | #  define Q_DECL_DEPRECATED_X(x) [[deprecated(x)]]
+      |                                    ^
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/mocs_compilation.cpp:3:
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/EWIEGA46WW/moc_notepad.cpp:9:
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/EWIEGA46WW/../../../notepad.h:160:13: warning: 'addAction' is deprecated: Use addAction(text, shortcut, object, slot) instead. [-Wdeprecated-declarations]
+  160 |         fm->addAction("打开…", this, &Notepad::askOpen, QKeySequence::Open);
+      |             ^
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmenu.h:79:9: note: 'addAction' has been explicitly marked deprecated here
+   79 |         addAction(const QString &text, const Obj *object, Func1 slot,
+      |         ^
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/mocs_compilation.cpp:3:
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/EWIEGA46WW/moc_notepad.cpp:9:
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/EWIEGA46WW/../../../notepad.h:160:13: warning: 'addAction<Notepad, void (Notepad::*)()>' is deprecated: Use addAction(text, shortcut, object, slot) instead. [-Wdeprecated-declarations]
+  160 |         fm->addAction("打开…", this, &Notepad::askOpen, QKeySequence::Open);
+      |             ^
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmenu.h:76:5: note: 'addAction<Notepad, void (Notepad::*)()>' has been explicitly marked deprecated here
+   76 |     QT_DEPRECATED_VERSION_X_6_4("Use addAction(text, shortcut, object, slot) instead.")
+      |     ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:180:44: note: expanded from macro 'QT_DEPRECATED_VERSION_X_6_4'
+  180 | # define QT_DEPRECATED_VERSION_X_6_4(text) QT_DEPRECATED_X(text)
+      |                                            ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:32:33: note: expanded from macro 'QT_DEPRECATED_X'
+   32 | #  define QT_DEPRECATED_X(text) Q_DECL_DEPRECATED_X(text)
+      |                                 ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcompilerdetection.h:1018:36: note: expanded from macro 'Q_DECL_DEPRECATED_X'
+ 1018 | #  define Q_DECL_DEPRECATED_X(x) [[deprecated(x)]]
+      |                                    ^
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/mocs_compilation.cpp:3:
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/EWIEGA46WW/moc_notepad.cpp:9:
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/EWIEGA46WW/../../../notepad.h:161:13: warning: 'addAction' is deprecated: Use addAction(text, shortcut, object, slot) instead. [-Wdeprecated-declarations]
+  161 |         fm->addAction("保存", this, &Notepad::saveFile, QKeySequence::Save);
+      |             ^
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmenu.h:79:9: note: 'addAction' has been explicitly marked deprecated here
+   79 |         addAction(const QString &text, const Obj *object, Func1 slot,
+      |         ^
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/mocs_compilation.cpp:3:
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/EWIEGA46WW/moc_notepad.cpp:9:
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/EWIEGA46WW/../../../notepad.h:161:13: warning: 'addAction<Notepad, bool (Notepad::*)()>' is deprecated: Use addAction(text, shortcut, object, slot) instead. [-Wdeprecated-declarations]
+  161 |         fm->addAction("保存", this, &Notepad::saveFile, QKeySequence::Save);
+      |             ^
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmenu.h:76:5: note: 'addAction<Notepad, bool (Notepad::*)()>' has been explicitly marked deprecated here
+   76 |     QT_DEPRECATED_VERSION_X_6_4("Use addAction(text, shortcut, object, slot) instead.")
+      |     ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:180:44: note: expanded from macro 'QT_DEPRECATED_VERSION_X_6_4'
+  180 | # define QT_DEPRECATED_VERSION_X_6_4(text) QT_DEPRECATED_X(text)
+      |                                            ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:32:33: note: expanded from macro 'QT_DEPRECATED_X'
+   32 | #  define QT_DEPRECATED_X(text) Q_DECL_DEPRECATED_X(text)
+      |                                 ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcompilerdetection.h:1018:36: note: expanded from macro 'Q_DECL_DEPRECATED_X'
+ 1018 | #  define Q_DECL_DEPRECATED_X(x) [[deprecated(x)]]
+      |                                    ^
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/mocs_compilation.cpp:3:
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/EWIEGA46WW/moc_notepad.cpp:9:
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/EWIEGA46WW/../../../notepad.h:166:13: warning: 'addAction' is deprecated: Use addAction(text, shortcut, object, slot) instead. [-Wdeprecated-declarations]
+  166 |         fm->addAction("退出", this, &QWidget::close, QKeySequence("Ctrl+Q"));
+      |             ^
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmenu.h:79:9: note: 'addAction' has been explicitly marked deprecated here
+   79 |         addAction(const QString &text, const Obj *object, Func1 slot,
+      |         ^
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/mocs_compilation.cpp:3:
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/EWIEGA46WW/moc_notepad.cpp:9:
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/EWIEGA46WW/../../../notepad.h:166:13: warning: 'addAction<Notepad, bool (QWidget::*)()>' is deprecated: Use addAction(text, shortcut, object, slot) instead. [-Wdeprecated-declarations]
+  166 |         fm->addAction("退出", this, &QWidget::close, QKeySequence("Ctrl+Q"));
+      |             ^
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmenu.h:76:5: note: 'addAction<Notepad, bool (QWidget::*)()>' has been explicitly marked deprecated here
+   76 |     QT_DEPRECATED_VERSION_X_6_4("Use addAction(text, shortcut, object, slot) instead.")
+      |     ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:180:44: note: expanded from macro 'QT_DEPRECATED_VERSION_X_6_4'
+  180 | # define QT_DEPRECATED_VERSION_X_6_4(text) QT_DEPRECATED_X(text)
+      |                                            ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:32:33: note: expanded from macro 'QT_DEPRECATED_X'
+   32 | #  define QT_DEPRECATED_X(text) Q_DECL_DEPRECATED_X(text)
+      |                                 ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcompilerdetection.h:1018:36: note: expanded from macro 'Q_DECL_DEPRECATED_X'
+ 1018 | #  define Q_DECL_DEPRECATED_X(x) [[deprecated(x)]]
+      |                                    ^
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/mocs_compilation.cpp:3:
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/EWIEGA46WW/moc_notepad.cpp:9:
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/EWIEGA46WW/../../../notepad.h:168:13: warning: 'addAction' is deprecated: Use addAction(text, shortcut, object, slot) instead. [-Wdeprecated-declarations]
+  168 |         em->addAction("查找…", m_find, qOverload<>(&QDialog::show), QKeySequence("Ctrl+F"));
+      |             ^
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmenu.h:79:9: note: 'addAction' has been explicitly marked deprecated here
+   79 |         addAction(const QString &text, const Obj *object, Func1 slot,
+      |         ^
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/mocs_compilation.cpp:3:
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/EWIEGA46WW/moc_notepad.cpp:9:
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo_autogen/EWIEGA46WW/../../../notepad.h:168:13: warning: 'addAction<FindDialog, void (QWidget::*)()>' is deprecated: Use addAction(text, shortcut, object, slot) instead. [-Wdeprecated-declarations]
+  168 |         em->addAction("查找…", m_find, qOverload<>(&QDialog::show), QKeySequence("Ctrl+F"));
+      |             ^
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmenu.h:76:5: note: 'addAction<FindDialog, void (QWidget::*)()>' has been explicitly marked deprecated here
+   76 |     QT_DEPRECATED_VERSION_X_6_4("Use addAction(text, shortcut, object, slot) instead.")
+      |     ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:180:44: note: expanded from macro 'QT_DEPRECATED_VERSION_X_6_4'
+  180 | # define QT_DEPRECATED_VERSION_X_6_4(text) QT_DEPRECATED_X(text)
+      |                                            ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:32:33: note: expanded from macro 'QT_DEPRECATED_X'
+   32 | #  define QT_DEPRECATED_X(text) Q_DECL_DEPRECATED_X(text)
+      |                                 ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcompilerdetection.h:1018:36: note: expanded from macro 'Q_DECL_DEPRECATED_X'
+ 1018 | #  define Q_DECL_DEPRECATED_X(x) [[deprecated(x)]]
+      |                                    ^
+10 warnings generated.
+[ 37%] Building CXX object CMakeFiles/notepad_demo.dir/main.cpp.o
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/main.cpp:10:
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/notepad.h:159:13: warning: 'addAction' is deprecated: Use addAction(text, shortcut, object, slot) instead. [-Wdeprecated-declarations]
+  159 |         fm->addAction("新建", this, &Notepad::newFile, QKeySequence::New);
+      |             ^
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmenu.h:79:9: note: 'addAction' has been explicitly marked deprecated here
+   79 |         addAction(const QString &text, const Obj *object, Func1 slot,
+      |         ^
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/main.cpp:10:
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/notepad.h:159:13: warning: 'addAction<Notepad, void (Notepad::*)()>' is deprecated: Use addAction(text, shortcut, object, slot) instead. [-Wdeprecated-declarations]
+  159 |         fm->addAction("新建", this, &Notepad::newFile, QKeySequence::New);
+      |             ^
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmenu.h:76:5: note: 'addAction<Notepad, void (Notepad::*)()>' has been explicitly marked deprecated here
+   76 |     QT_DEPRECATED_VERSION_X_6_4("Use addAction(text, shortcut, object, slot) instead.")
+      |     ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:180:44: note: expanded from macro 'QT_DEPRECATED_VERSION_X_6_4'
+  180 | # define QT_DEPRECATED_VERSION_X_6_4(text) QT_DEPRECATED_X(text)
+      |                                            ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:32:33: note: expanded from macro 'QT_DEPRECATED_X'
+   32 | #  define QT_DEPRECATED_X(text) Q_DECL_DEPRECATED_X(text)
+      |                                 ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcompilerdetection.h:1018:36: note: expanded from macro 'Q_DECL_DEPRECATED_X'
+ 1018 | #  define Q_DECL_DEPRECATED_X(x) [[deprecated(x)]]
+      |                                    ^
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/main.cpp:10:
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/notepad.h:160:13: warning: 'addAction' is deprecated: Use addAction(text, shortcut, object, slot) instead. [-Wdeprecated-declarations]
+  160 |         fm->addAction("打开…", this, &Notepad::askOpen, QKeySequence::Open);
+      |             ^
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmenu.h:79:9: note: 'addAction' has been explicitly marked deprecated here
+   79 |         addAction(const QString &text, const Obj *object, Func1 slot,
+      |         ^
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/main.cpp:10:
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/notepad.h:160:13: warning: 'addAction<Notepad, void (Notepad::*)()>' is deprecated: Use addAction(text, shortcut, object, slot) instead. [-Wdeprecated-declarations]
+  160 |         fm->addAction("打开…", this, &Notepad::askOpen, QKeySequence::Open);
+      |             ^
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmenu.h:76:5: note: 'addAction<Notepad, void (Notepad::*)()>' has been explicitly marked deprecated here
+   76 |     QT_DEPRECATED_VERSION_X_6_4("Use addAction(text, shortcut, object, slot) instead.")
+      |     ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:180:44: note: expanded from macro 'QT_DEPRECATED_VERSION_X_6_4'
+  180 | # define QT_DEPRECATED_VERSION_X_6_4(text) QT_DEPRECATED_X(text)
+      |                                            ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:32:33: note: expanded from macro 'QT_DEPRECATED_X'
+   32 | #  define QT_DEPRECATED_X(text) Q_DECL_DEPRECATED_X(text)
+      |                                 ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcompilerdetection.h:1018:36: note: expanded from macro 'Q_DECL_DEPRECATED_X'
+ 1018 | #  define Q_DECL_DEPRECATED_X(x) [[deprecated(x)]]
+      |                                    ^
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/main.cpp:10:
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/notepad.h:161:13: warning: 'addAction' is deprecated: Use addAction(text, shortcut, object, slot) instead. [-Wdeprecated-declarations]
+  161 |         fm->addAction("保存", this, &Notepad::saveFile, QKeySequence::Save);
+      |             ^
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmenu.h:79:9: note: 'addAction' has been explicitly marked deprecated here
+   79 |         addAction(const QString &text, const Obj *object, Func1 slot,
+      |         ^
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/main.cpp:10:
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/notepad.h:161:13: warning: 'addAction<Notepad, bool (Notepad::*)()>' is deprecated: Use addAction(text, shortcut, object, slot) instead. [-Wdeprecated-declarations]
+  161 |         fm->addAction("保存", this, &Notepad::saveFile, QKeySequence::Save);
+      |             ^
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmenu.h:76:5: note: 'addAction<Notepad, bool (Notepad::*)()>' has been explicitly marked deprecated here
+   76 |     QT_DEPRECATED_VERSION_X_6_4("Use addAction(text, shortcut, object, slot) instead.")
+      |     ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:180:44: note: expanded from macro 'QT_DEPRECATED_VERSION_X_6_4'
+  180 | # define QT_DEPRECATED_VERSION_X_6_4(text) QT_DEPRECATED_X(text)
+      |                                            ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:32:33: note: expanded from macro 'QT_DEPRECATED_X'
+   32 | #  define QT_DEPRECATED_X(text) Q_DECL_DEPRECATED_X(text)
+      |                                 ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcompilerdetection.h:1018:36: note: expanded from macro 'Q_DECL_DEPRECATED_X'
+ 1018 | #  define Q_DECL_DEPRECATED_X(x) [[deprecated(x)]]
+      |                                    ^
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/main.cpp:10:
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/notepad.h:166:13: warning: 'addAction' is deprecated: Use addAction(text, shortcut, object, slot) instead. [-Wdeprecated-declarations]
+  166 |         fm->addAction("退出", this, &QWidget::close, QKeySequence("Ctrl+Q"));
+      |             ^
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmenu.h:79:9: note: 'addAction' has been explicitly marked deprecated here
+   79 |         addAction(const QString &text, const Obj *object, Func1 slot,
+      |         ^
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/main.cpp:10:
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/notepad.h:166:13: warning: 'addAction<Notepad, bool (QWidget::*)()>' is deprecated: Use addAction(text, shortcut, object, slot) instead. [-Wdeprecated-declarations]
+  166 |         fm->addAction("退出", this, &QWidget::close, QKeySequence("Ctrl+Q"));
+      |             ^
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmenu.h:76:5: note: 'addAction<Notepad, bool (QWidget::*)()>' has been explicitly marked deprecated here
+   76 |     QT_DEPRECATED_VERSION_X_6_4("Use addAction(text, shortcut, object, slot) instead.")
+      |     ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:180:44: note: expanded from macro 'QT_DEPRECATED_VERSION_X_6_4'
+  180 | # define QT_DEPRECATED_VERSION_X_6_4(text) QT_DEPRECATED_X(text)
+      |                                            ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:32:33: note: expanded from macro 'QT_DEPRECATED_X'
+   32 | #  define QT_DEPRECATED_X(text) Q_DECL_DEPRECATED_X(text)
+      |                                 ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcompilerdetection.h:1018:36: note: expanded from macro 'Q_DECL_DEPRECATED_X'
+ 1018 | #  define Q_DECL_DEPRECATED_X(x) [[deprecated(x)]]
+      |                                    ^
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/main.cpp:10:
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/notepad.h:168:13: warning: 'addAction' is deprecated: Use addAction(text, shortcut, object, slot) instead. [-Wdeprecated-declarations]
+  168 |         em->addAction("查找…", m_find, qOverload<>(&QDialog::show), QKeySequence("Ctrl+F"));
+      |             ^
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmenu.h:79:9: note: 'addAction' has been explicitly marked deprecated here
+   79 |         addAction(const QString &text, const Obj *object, Func1 slot,
+      |         ^
+In file included from /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/main.cpp:10:
+/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/notepad.h:168:13: warning: 'addAction<FindDialog, void (QWidget::*)()>' is deprecated: Use addAction(text, shortcut, object, slot) instead. [-Wdeprecated-declarations]
+  168 |         em->addAction("查找…", m_find, qOverload<>(&QDialog::show), QKeySequence("Ctrl+F"));
+      |             ^
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmenu.h:76:5: note: 'addAction<FindDialog, void (QWidget::*)()>' has been explicitly marked deprecated here
+   76 |     QT_DEPRECATED_VERSION_X_6_4("Use addAction(text, shortcut, object, slot) instead.")
+      |     ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:180:44: note: expanded from macro 'QT_DEPRECATED_VERSION_X_6_4'
+  180 | # define QT_DEPRECATED_VERSION_X_6_4(text) QT_DEPRECATED_X(text)
+      |                                            ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:32:33: note: expanded from macro 'QT_DEPRECATED_X'
+   32 | #  define QT_DEPRECATED_X(text) Q_DECL_DEPRECATED_X(text)
+      |                                 ^
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcompilerdetection.h:1018:36: note: expanded from macro 'Q_DECL_DEPRECATED_X'
+ 1018 | #  define Q_DECL_DEPRECATED_X(x) [[deprecated(x)]]
+      |                                    ^
+10 warnings generated.
+[ 50%] Linking CXX executable notepad_demo
+[ 50%] Built target notepad_demo
+[ 50%] Built target test_notepad_autogen_timestamp_deps
+[ 62%] Automatic MOC for target test_notepad
+[ 62%] Built target test_notepad_autogen
+[100%] Built target test_notepad

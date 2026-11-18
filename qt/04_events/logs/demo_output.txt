@@ -1,0 +1,12 @@
+qt.qpa.fonts: Populating font family aliases took 56 ms. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost. 
+assert: tab4spaces=1, saved=1, events=9
+  log: KeyPress:72
+  log: KeyPress:69
+  log: KeyPress:76
+  log: KeyPress:76
+  log: KeyPress:79
+  log: KeyPress:16777217
+  log: MousePress
+  log: KeyPress:16777249
+  log: Shortcut:Ctrl+S
+assert: grab 420x280 saved=true

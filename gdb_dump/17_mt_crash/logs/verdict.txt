@@ -1,0 +1,3 @@
+1. info threads 认崩溃线程（* 标记 = gdb 自动停在收到信号的线程）
+2. thread apply all bt 存档全景——主线程停 join、其他 worker 停 usleep 都是清白的证据
+3. 崩溃线程的 bt 定位案发行；NT_PRSTATUS 计数 = 线程数（全进程快照的实证）

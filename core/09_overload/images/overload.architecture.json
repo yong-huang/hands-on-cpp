@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "函数调用解析：重载、重写、隐藏",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "components": [
+    {
+      "id": "call",
+      "type": "frontend",
+      "label": "调用点 obj.f(x)",
+      "sublabel": "从静态类型出发",
+      "pos": [
+        110,
+        50
+      ],
+      "size": [
+        200,
+        62
+      ]
+    },
+    {
+      "id": "lookup",
+      "type": "backend",
+      "label": "名字查找",
+      "sublabel": "收集可见的同名函数",
+      "tag": "hiding 在此生效",
+      "pos": [
+        110,
+        215
+      ],
+      "size": [
+        200,
+        62
+      ]
+    },
+    {
+      "id": "resolve",
+      "type": "backend",
+      "label": "重载决议",
+      "sublabel": "按实参选最佳匹配",
+      "tag": "overload",
+      "pos": [
+        110,
+        380
+      ],
+      "size": [
+        200,
+        62
+      ]
+    },
+    {
+      "id": "branch",
+      "type": "security",
+      "label": "选中函数是虚？",
+      "pos": [
+        110,
+        490
+      ],
+      "size": [
+        200,
+        62
+      ]
+    },
+    {
+      "id": "st",
+      "type": "backend",
+      "label": "按静态类型直调",
+      "sublabel": "this 类型 = 访问路径",
+      "tag": "非虚 / hiding",
+      "pos": [
+        680,
+        400
+      ],
+      "size": [
+        210,
+        62
+      ]
+    },
+    {
+      "id": "dyn",
+      "type": "messagebus",
+      "label": "查 vtable 分发",
+      "sublabel": "vptr → 表项 → 实现",
+      "tag": "override",
+      "pos": [
+        680,
+        505
+      ],
+      "size": [
+        210,
+        62
+      ]
+    },
+    {
+      "id": "memo",
+      "type": "external",
+      "label": "overload 看参数 · override 看虚表 · hiding 看访问路径",
+      "sublabel": "三种机制的判定口诀",
+      "tag": "速记",
+      "pos": [
+        110,
+        500
+      ],
+      "size": [
+        780,
+        58
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "编译期",
+      "wraps": [
+        "call",
+        "lookup",
+        "resolve",
+        "branch"
+      ],
+      "pad": 18
+    },
+    {
+      "kind": "region",
+      "label": "运行期",
+      "wraps": [
+        "st",
+        "dyn"
+      ],
+      "pad": 18
+    }
+  ],
+  "connections": [
+    {
+      "from": "call",
+      "to": "lookup"
+    },
+    {
+      "from": "lookup",
+      "to": "resolve"
+    },
+    {
+      "from": "resolve",
+      "to": "branch"
+    },
+    {
+      "from": "branch",
+      "to": "st",
+      "label": "否",
+      "variant": "security"
+    },
+    {
+      "from": "branch",
+      "to": "dyn",
+      "label": "是",
+      "variant": "emphasis",
+      "labelSegment": 0,
+      "labelDx": 40
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "三种机制一句话",
+      "items": [
+        "overload：同名不同参，编译期按实参选",
+        "override：虚函数同签名，运行期查虚表",
+        "hiding：派生类同名遮蔽基类非虚函数，看访问路径"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "hiding 的两条线索",
+      "items": [
+        "Base 引用调 g() → Base::g（按引用类型直调）",
+        "Derived 对象调 g() → Derived::g（查找从本类开始）",
+        "using Base::work 把被遮的重载族放回作用域"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "运算符要过的关卡",
+      "items": [
+        "左操作数是本类 → 可成员；否则只能自由函数",
+        "标量在左（1.5 * M）必须自由函数",
+        ". .* :: ?: 不可重载（clang 实测四连拒）"
+      ]
+    }
+  ]
+}

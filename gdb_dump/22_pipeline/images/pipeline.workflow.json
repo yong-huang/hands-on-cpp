@@ -1,0 +1,143 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "自动断案流水线：批量收核 → gdb 提取 → 报告 → CI 断言",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "laneIn",
+      "label": "输入"
+    },
+    {
+      "id": "lanePipe",
+      "label": "流水线四阶段"
+    },
+    {
+      "id": "laneOut",
+      "label": "输出"
+    }
+  ],
+  "phases": [
+    {
+      "id": "build",
+      "label": "编译与收核",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "extract",
+      "label": "gdb 提取",
+      "fromCol": 2,
+      "toCol": 2
+    },
+    {
+      "id": "report",
+      "label": "报告与断言",
+      "fromCol": 3,
+      "toCol": 4,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "sources",
+    "collect",
+    "gdbbatch",
+    "assert",
+    "reportsout"
+  ],
+  "nodes": [
+    {
+      "id": "sources",
+      "lane": "laneIn",
+      "col": 0,
+      "type": "frontend",
+      "label": "crashes/ 目录",
+      "sublabel": "5 个 .c/.cpp（含 1 个不崩）",
+      "width": 132
+    },
+    {
+      "id": "collect",
+      "lane": "lanePipe",
+      "col": 1,
+      "type": "backend",
+      "label": "ulimit + 运行收核",
+      "sublabel": "core.<name> 按程序归档",
+      "width": 132
+    },
+    {
+      "id": "gdbbatch",
+      "lane": "lanePipe",
+      "col": 2,
+      "type": "backend",
+      "label": "gdb -batch 提取",
+      "sublabel": "信号/帧/行/locals 四要素",
+      "tag": "无人值守",
+      "width": 136
+    },
+    {
+      "id": "assert",
+      "lane": "lanePipe",
+      "col": 3,
+      "type": "security",
+      "label": "四要素完整性断言",
+      "sublabel": "缺项即 die（CI 可用）",
+      "width": 136
+    },
+    {
+      "id": "reportsout",
+      "lane": "laneOut",
+      "col": 4,
+      "type": "external",
+      "label": "reports/*.md",
+      "sublabel": "每个崩溃程序一份报告",
+      "tag": "5 份",
+      "width": 128
+    }
+  ],
+  "edges": [
+    {
+      "from": "sources",
+      "to": "collect",
+      "label": "编译"
+    },
+    {
+      "from": "collect",
+      "to": "gdbbatch",
+      "label": "core 文件"
+    },
+    {
+      "from": "gdbbatch",
+      "to": "assert",
+      "label": "markdown 报告"
+    },
+    {
+      "from": "assert",
+      "to": "reportsout",
+      "label": "全过",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "collect.sh 三阶段",
+      "items": [
+        "build：crashes/ 下全部 .c/.cpp 自动编译（gcc/g++ -g -O0）",
+        "collect：ulimit -c unlimited → 逐个运行 → core.<name> 归档",
+        "analyze：gdb -batch 提取四要素（信号/函数/行/变量）→ markdown"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "CI 集成要点",
+      "items": [
+        "断言即报告：四要素缺项脚本自身 die——CI 只看退出码",
+        "特殊情形（不崩的程序）N/A 合法，但有 core 却 N/A 就是提取 bug",
+        "gdb -batch 是无人值守的关键——分页关掉、grep 可断言"
+      ]
+    }
+  ]
+}

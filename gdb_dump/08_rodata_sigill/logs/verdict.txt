@@ -1,0 +1,4 @@
+SIGSEGV(11) MAPERR=1  访问未映射地址        （NULL 家族 / 野指针，项目 4/5）
+SIGSEGV(11) ACCERR=2  地址已映射权限不符    （写 .rodata / 改代码段，本案 R）
+SIGILL(4)             非法/未定义指令       （野跳到数据当代码，本案 I）
+SIGBUS(7)             总线错误：对齐/页边界   （mmap 截断后访问尾部，罕见但真实）

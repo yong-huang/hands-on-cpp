@@ -1,0 +1,174 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "迭代器失效两案：erase 左移与扩容搬移",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "laneE",
+      "label": "案 E · erase 失效"
+    },
+    {
+      "id": "laneG",
+      "label": "案 G · 扩容失效"
+    },
+    {
+      "id": "laneR",
+      "label": "取证与修复"
+    }
+  ],
+  "phases": [
+    {
+      "id": "crime",
+      "label": "失效发生",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "boom",
+      "label": "解引用旧地址",
+      "fromCol": 2,
+      "toCol": 2
+    },
+    {
+      "id": "solve",
+      "label": "取证修复",
+      "fromCol": 3,
+      "toCol": 4,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "eraseop",
+    "quietE",
+    "boome",
+    "verdict",
+    "fix"
+  ],
+  "nodes": [
+    {
+      "id": "eraseop",
+      "lane": "laneE",
+      "col": 0,
+      "type": "security",
+      "label": "v.erase(begin)",
+      "sublabel": "it 及之后全部左移",
+      "tag": "静默：读到旧邻居",
+      "width": 128
+    },
+    {
+      "id": "quietE",
+      "lane": "laneE",
+      "col": 1,
+      "type": "backend",
+      "label": "掏空 + shrink",
+      "sublabel": "mmap 大块直接 munmap",
+      "width": 124
+    },
+    {
+      "id": "boome",
+      "lane": "laneE",
+      "col": 2,
+      "type": "backend",
+      "label": "*it 解引用",
+      "sublabel": "it._M_current 还攥着旧地址",
+      "tag": "崩点 :25",
+      "width": 128
+    },
+    {
+      "id": "growop",
+      "lane": "laneG",
+      "col": 1,
+      "type": "security",
+      "label": "push_back 扩容",
+      "sublabel": "整体搬移 · 旧块 munmap",
+      "tag": "一次性全失效",
+      "width": 128
+    },
+    {
+      "id": "boomg",
+      "lane": "laneG",
+      "col": 2,
+      "type": "backend",
+      "label": "*it 解引用",
+      "sublabel": "两代 data 对照：已搬家",
+      "tag": "崩点 :36",
+      "width": 124
+    },
+    {
+      "id": "verdict",
+      "lane": "laneR",
+      "col": 3,
+      "type": "backend",
+      "label": "取证三件套",
+      "sublabel": "bt 崩点 · it 旧址 · 自述对照",
+      "tag": "print it 会被 pretty-printer 坑",
+      "width": 140
+    },
+    {
+      "id": "fix",
+      "lane": "laneR",
+      "col": 4,
+      "type": "external",
+      "label": "修复分向",
+      "sublabel": "erase 用返回值 · 扩容先 reserve",
+      "width": 132
+    }
+  ],
+  "edges": [
+    {
+      "from": "eraseop",
+      "to": "quietE",
+      "label": "掏空容器"
+    },
+    {
+      "from": "quietE",
+      "to": "boome",
+      "label": "读旧地址"
+    },
+    {
+      "from": "growop",
+      "to": "boomg",
+      "label": "旧地址失效"
+    },
+    {
+      "from": "boome",
+      "to": "verdict",
+      "label": "core 取证"
+    },
+    {
+      "from": "boomg",
+      "to": "verdict",
+      "label": "core 取证"
+    },
+    {
+      "from": "verdict",
+      "to": "fix",
+      "label": "分向修复",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "print it 的坑（本案亲历）",
+      "items": [
+        "libstdc++ pretty-printer 对迭代器自动解引用显示——旧地址页已撤销，报 cannot access",
+        "绕过姿势：print it._M_current 直读裸指针（旧地址完好保存在栈槽）",
+        "print v.data() 同理被拦：容器方法调用在 core 上不可用，用 v._M_impl._M_start"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "失效规则速查",
+      "items": [
+        "vector erase：被删点及之后全部失效——用返回值接新起点 it = v.erase(it)",
+        "push_back/insert：扩容即整体搬移——所有迭代器/指针/引用全失效",
+        "reserve(n) 一次到位可避免反复搬移；size/capacity 分清"
+      ]
+    }
+  ]
+}

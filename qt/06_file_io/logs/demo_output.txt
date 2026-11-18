@@ -1,0 +1,3 @@
+qt.qpa.fonts: Populating font family aliases took 56 ms. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost. 
+assert: textOk=1 binOk=1 recent=/x.txt,/y.txt
+assert: grab 420x260 saved=true
