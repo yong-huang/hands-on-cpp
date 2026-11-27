@@ -1,5 +1,0 @@
-set(__QT_DEPLOY_TARGETS "notepad_demo;test_notepad")
-set(__QT_DEPLOY_TARGET_notepad_demo_FILE /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/notepad_demo)
-set(__QT_DEPLOY_TARGET_notepad_demo_TYPE EXECUTABLE)
-set(__QT_DEPLOY_TARGET_test_notepad_FILE /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/11_notepad/build/test_notepad)
-set(__QT_DEPLOY_TARGET_test_notepad_TYPE EXECUTABLE)

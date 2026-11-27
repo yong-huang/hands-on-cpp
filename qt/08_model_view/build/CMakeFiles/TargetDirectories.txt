@@ -1,9 +1,0 @@
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/08_model_view/build/CMakeFiles/mv_demo.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/08_model_view/build/CMakeFiles/test_model.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/08_model_view/build/CMakeFiles/test.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/08_model_view/build/CMakeFiles/edit_cache.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/08_model_view/build/CMakeFiles/rebuild_cache.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/08_model_view/build/CMakeFiles/mv_demo_autogen_timestamp_deps.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/08_model_view/build/CMakeFiles/mv_demo_autogen.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/08_model_view/build/CMakeFiles/test_model_autogen_timestamp_deps.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/08_model_view/build/CMakeFiles/test_model_autogen.dir

@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "按类型分流的三代演进：SFINAE → 标签分发 → if constexpr",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "components": [
+    {
+      "id": "det",
+      "type": "frontend",
+      "label": "has_serialize&lt;T&gt;",
+      "sublabel": "void_t 探测成员",
+      "tag": "编译期 true/false",
+      "pos": [
+        110,
+        60
+      ],
+      "size": [
+        210,
+        62
+      ]
+    },
+    {
+      "id": "sfin",
+      "type": "backend",
+      "label": "SFINAE（C++11）",
+      "sublabel": "enable_if 两函数互斥",
+      "tag": "替换失败不报错",
+      "pos": [
+        110,
+        260
+      ],
+      "size": [
+        210,
+        62
+      ]
+    },
+    {
+      "id": "ifc",
+      "type": "security",
+      "label": "if constexpr（C++17）",
+      "sublabel": "一个函数，未选中分支丢弃",
+      "tag": "分支可含非法代码",
+      "pos": [
+        540,
+        160
+      ],
+      "size": [
+        220,
+        62
+      ]
+    },
+    {
+      "id": "okw",
+      "type": "database",
+      "label": "WithSerialize",
+      "sublabel": "走 serialize 分支",
+      "tag": "else 分支含 t.v 也编译过",
+      "pos": [
+        900,
+        60
+      ],
+      "size": [
+        200,
+        62
+      ]
+    },
+    {
+      "id": "okp",
+      "type": "database",
+      "label": "Plain",
+      "sublabel": "走 plain 分支",
+      "tag": "实测 plain:14",
+      "pos": [
+        900,
+        260
+      ],
+      "size": [
+        200,
+        62
+      ]
+    },
+    {
+      "id": "memo",
+      "type": "external",
+      "label": "替换失败不是错误 · void_t 洗类型探测成员 · if constexpr 未选中分支直接丢弃",
+      "sublabel": "速记",
+      "tag": "口诀",
+      "pos": [
+        110,
+        420
+      ],
+      "size": [
+        990,
+        58
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "探测层",
+      "wraps": [
+        "det"
+      ],
+      "pad": 18
+    },
+    {
+      "kind": "region",
+      "label": "分流层",
+      "wraps": [
+        "sfin",
+        "ifc"
+      ],
+      "pad": 18
+    },
+    {
+      "kind": "region",
+      "label": "实测两类型",
+      "wraps": [
+        "okw",
+        "okp"
+      ],
+      "pad": 18
+    }
+  ],
+  "connections": [
+    {
+      "from": "det",
+      "to": "sfin"
+    },
+    {
+      "from": "det",
+      "to": "ifc"
+    },
+    {
+      "from": "ifc",
+      "to": "okw",
+      "label": "true → if 分支"
+    },
+    {
+      "from": "ifc",
+      "to": "okp",
+      "label": "false → else 分支"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "SFINAE 原理",
+      "items": [
+        "替换失败不是错误（Substitution Failure Is Not An Error）",
+        "enable_if 条件不满足 → 这个重载不存在",
+        "需要两个互斥函数模板，代码翻倍"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "if constexpr 优势",
+      "items": [
+        "一个函数体，未选中分支直接丢弃",
+        "分支可含对该类型非法的代码（实测）",
+        "报错信息直指条件，可读性高"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "enable_if 限定",
+      "items": [
+        "is_arithmetic_v 放行算术类型",
+        "传 string 编译拒绝（实测）",
+        "错误信息：no matching function"
+      ]
+    }
+  ]
+}

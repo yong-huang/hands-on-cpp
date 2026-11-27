@@ -1,4 +1,4 @@
-qt.qpa.fonts: Populating font family aliases took 74 ms. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost. 
+qt.qpa.fonts: Populating font family aliases took 61 ms. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost. 
 This plugin does not support propagateSizeHints()
 assert: stroke2 visible=1 undoGone=1 kept=1
 assert: grab 460x360 saved=true

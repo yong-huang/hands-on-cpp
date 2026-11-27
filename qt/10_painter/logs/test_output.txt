@@ -5,5 +5,5 @@ PASS   : CanvasTest::stroke_paints_pixels()
 PASS   : CanvasTest::save_and_undo_restores()
 PASS   : CanvasTest::resize_preserves_content()
 PASS   : CanvasTest::cleanupTestCase()
-Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 369ms
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 353ms
 ********* Finished testing of CanvasTest *********

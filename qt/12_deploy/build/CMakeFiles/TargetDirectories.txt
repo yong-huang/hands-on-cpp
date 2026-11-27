@@ -1,5 +1,0 @@
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/12_deploy/build/CMakeFiles/NotepadPro.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/12_deploy/build/CMakeFiles/edit_cache.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/12_deploy/build/CMakeFiles/rebuild_cache.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/12_deploy/build/CMakeFiles/NotepadPro_autogen_timestamp_deps.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/12_deploy/build/CMakeFiles/NotepadPro_autogen.dir

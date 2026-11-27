@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "参数包的两条展开路线：递归剥层 vs 折叠表达式",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "components": [
+    {
+      "id": "pack",
+      "type": "frontend",
+      "label": "Args... args",
+      "sublabel": "参数包：1,2,3,4",
+      "tag": "sizeof... 计数",
+      "pos": [
+        110,
+        90
+      ],
+      "size": [
+        200,
+        62
+      ]
+    },
+    {
+      "id": "rec",
+      "type": "backend",
+      "label": "递归展开（C++11）",
+      "sublabel": "每层剥一个 + 终止函数",
+      "tag": "空包需 0 参重载",
+      "pos": [
+        105,
+        380
+      ],
+      "size": [
+        210,
+        62
+      ]
+    },
+    {
+      "id": "fold",
+      "type": "backend",
+      "label": "折叠表达式（C++17）",
+      "sublabel": "(args + ...) 一行展开",
+      "tag": "空包需 +0 初始值",
+      "pos": [
+        470,
+        380
+      ],
+      "size": [
+        210,
+        62
+      ]
+    },
+    {
+      "id": "ctor",
+      "type": "database",
+      "label": "construct<T>(args...)",
+      "sublabel": "完美转发原地构造",
+      "tag": "实测三类实参零多余拷贝",
+      "pos": [
+        470,
+        90
+      ],
+      "size": [
+        210,
+        62
+      ]
+    },
+    {
+      "id": "res",
+      "type": "database",
+      "label": "结果 10 · 空包 0",
+      "sublabel": "两路线同构",
+      "pos": [
+        840,
+        380
+      ],
+      "size": [
+        180,
+        62
+      ]
+    },
+    {
+      "id": "memo",
+      "type": "external",
+      "label": "递归需终止函数 · 折叠需空包初始值 · sizeof... 计数 · forward 转发保类别",
+      "sublabel": "速记",
+      "tag": "口诀",
+      "pos": [
+        110,
+        540
+      ],
+      "size": [
+        910,
+        58
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "参数包来源",
+      "wraps": [
+        "pack"
+      ],
+      "pad": 18
+    },
+    {
+      "kind": "region",
+      "label": "两条展开路线",
+      "wraps": [
+        "rec",
+        "fold",
+        "ctor"
+      ],
+      "pad": 18
+    }
+  ],
+  "connections": [
+    {
+      "from": "pack",
+      "to": "rec"
+    },
+    {
+      "from": "pack",
+      "to": "fold",
+      "label": "一次展开",
+      "variant": "emphasis"
+    },
+    {
+      "from": "pack",
+      "to": "ctor",
+      "label": "完美转发"
+    },
+    {
+      "from": "fold",
+      "to": "res",
+      "label": "求和对照"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "空包规则（互补）",
+      "items": [
+        "递归：必须有 0 参终止函数，否则编译失败",
+        "折叠：一元折叠 (args + ...) 空包报错",
+        "二元折叠 (args + ... + 0) 空包返回 0"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "转发落地（实测）",
+      "items": [
+        "int 实参：copies=0 moves=0",
+        "右值实参：moves=1（身份保住）",
+        "左值实参：copies=1（身份保住）"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "sizeof...",
+      "items": [
+        "sizeof...(args) 参数个数编译期可知",
+        "空包 sizeof...() = 0",
+        "这是参数包唯一的「直接读数」"
+      ]
+    }
+  ]
+}

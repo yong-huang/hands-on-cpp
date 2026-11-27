@@ -1,0 +1,26 @@
+
+=====> [demo] 四种 cast 各司其职：static / dynamic（两条失败路径）/ const / reinterpret
+捡球
+捡球
+dynamic_cast<Dog*> 对 Cat 期望 → nullptr（指针版失败路径）
+dynamic_cast<Cat&> 对 Dog → 抛 std::bad_cast（引用版失败路径）
+const_cast 后读值：42（只读不改，写真 const 是 UB）
+const_cast 写回原可写对象：8
+汪
+reinterpret_cast 得到的地址位型：0x16f4d6790（与 &writable 一致）
+捡球
+C 风格 (Dog*)pa 也能编译——但抹掉了转换意图与安全性检查
+  ✅ 两条失败路径实测：指针版 nullptr、引用版抛 bad_cast
+
+=====> [ub] const_cast 改真 const：UB 现场（两路读数不一致是典型症状）
+直接读 local_const = 20（可能被编译器折叠成旧值）
+经指针读 *hacked     = 99（内存里的新值）
+两路不一致 = UB 的典型症状：同一变量两个读数
+g_const 地址=0x104240704（常量区，见项目 3 的五区模型）
+结论：const_cast 只该用于'去掉挡路的 const 标签'，不改真 const 对象
+  ✅ 现场已记录（结果不确定，本机打印两路读数对照）
+  ⚠️  真 const 写入在不同编译选项下可能段错误或读旧值——正确用法是只去标签不写对象
+
+=====> [novirtual] 无虚函数的类 dynamic_cast：编译器拒绝（RTTI 挂在虚表上）
+  ✅ 编译器拒绝非多态类型的 dynamic_cast，报错已存 logs/dyncast_nonpoly_error.txt
+  │ no_virtual.cpp:8:12: error: 'Plain' is not polymorphic

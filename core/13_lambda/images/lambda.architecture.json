@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "lambda 的真身：闭包类、捕获即成员、悬空与擦除",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "components": [
+    {
+      "id": "src",
+      "type": "frontend",
+      "label": "auto r = [base](int x){…}",
+      "sublabel": "源代码形态",
+      "tag": "编译器看到的是",
+      "pos": [
+        110,
+        60
+      ],
+      "size": [
+        230,
+        62
+      ]
+    },
+    {
+      "id": "fp",
+      "type": "frontend",
+      "label": "无捕获版",
+      "sublabel": "可隐式转函数指针",
+      "tag": "有捕获装不进函数指针",
+      "pos": [
+        110,
+        300
+      ],
+      "size": [
+        230,
+        62
+      ]
+    },
+    {
+      "id": "cls",
+      "type": "backend",
+      "label": "编译器生成的闭包类",
+      "sublabel": "成员 = 捕获 · 调用 = operator()",
+      "tag": "lambda 的真身",
+      "pos": [
+        510,
+        190
+      ],
+      "size": [
+        230,
+        62
+      ]
+    },
+    {
+      "id": "dang",
+      "type": "security",
+      "label": "悬空：引用捕获逃逸",
+      "sublabel": "实测 ASan heap-use-after-free",
+      "tag": "风险",
+      "pos": [
+        880,
+        60
+      ],
+      "size": [
+        220,
+        62
+      ]
+    },
+    {
+      "id": "init",
+      "type": "database",
+      "label": "初始化捕获 [v = move]",
+      "sublabel": "所有权搬进闭包（C++14）",
+      "tag": "修复",
+      "pos": [
+        880,
+        300
+      ],
+      "size": [
+        220,
+        62
+      ]
+    },
+    {
+      "id": "fn",
+      "type": "database",
+      "label": "std::function 类型擦除",
+      "sublabel": "统一 lambda/函数指针/仿函数",
+      "pos": [
+        880,
+        480
+      ],
+      "size": [
+        220,
+        62
+      ]
+    },
+    {
+      "id": "memo",
+      "type": "external",
+      "label": "lambda = 闭包类 · 捕获即成员 · 调用即 operator()",
+      "sublabel": "判定口诀",
+      "tag": "速记",
+      "pos": [
+        110,
+        520
+      ],
+      "size": [
+        380,
+        58
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "源代码",
+      "wraps": [
+        "src",
+        "fp"
+      ],
+      "pad": 18
+    },
+    {
+      "kind": "region",
+      "label": "真身与后果",
+      "wraps": [
+        "cls",
+        "dang",
+        "init",
+        "fn"
+      ],
+      "pad": 18
+    }
+  ],
+  "connections": [
+    {
+      "from": "src",
+      "to": "cls",
+      "label": "编译器生成",
+      "variant": "emphasis"
+    },
+    {
+      "from": "fp",
+      "to": "cls",
+      "label": "无捕获才可转"
+    },
+    {
+      "from": "cls",
+      "to": "dang",
+      "label": "引用捕获逃逸"
+    },
+    {
+      "from": "init",
+      "to": "fn"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "闭包等价实测",
+      "items": [
+        "值捕获：lambda 与手写闭包类同输入同输出",
+        "mutable：改的是自己的拷贝（外部 base 不动）",
+        "引用捕获：改的就是外部本体"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "悬空的确定现场",
+      "items": [
+        "引用捕获堆对象后对象被 delete → UAF",
+        "ASan 实测报 heap-use-after-free",
+        "C++14 初始化捕获把所有权搬进闭包"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "std::function 类型擦除",
+      "items": [
+        "lambda / 函数指针 / 仿函数统一装盒",
+        "带捕获 lambda 只有 std::function 装得下",
+        "无捕获版可隐式转函数指针"
+      ]
+    }
+  ]
+}

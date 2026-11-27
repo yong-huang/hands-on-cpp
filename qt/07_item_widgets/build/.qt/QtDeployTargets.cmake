@@ -1,5 +1,0 @@
-set(__QT_DEPLOY_TARGETS "music_demo;test_music")
-set(__QT_DEPLOY_TARGET_music_demo_FILE /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/07_item_widgets/build/music_demo)
-set(__QT_DEPLOY_TARGET_music_demo_TYPE EXECUTABLE)
-set(__QT_DEPLOY_TARGET_test_music_FILE /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/07_item_widgets/build/test_music)
-set(__QT_DEPLOY_TARGET_test_music_TYPE EXECUTABLE)

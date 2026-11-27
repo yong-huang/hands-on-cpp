@@ -1,7 +1,7 @@
 ********* Start testing of NotepadTest *********
 Config: Using QtTest library 6.12.0, Qt 6.12.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.3.34.2)), macos 27.2.0
 PASS   : NotepadTest::initTestCase()
-QWARN  : NotepadTest::full_flow_roundtrip() qt.qpa.fonts: Populating font family aliases took 60 ms. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost. 
+QWARN  : NotepadTest::full_flow_roundtrip() qt.qpa.fonts: Populating font family aliases took 59 ms. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost. 
 QWARN  : NotepadTest::full_flow_roundtrip() This plugin does not support propagateSizeHints()
 PASS   : NotepadTest::full_flow_roundtrip()
 QWARN  : NotepadTest::dirty_close_three_choices() This plugin does not support propagateSizeHints()
@@ -9,5 +9,5 @@ PASS   : NotepadTest::dirty_close_three_choices()
 QWARN  : NotepadTest::settings_and_recent_restored() This plugin does not support propagateSizeHints()
 PASS   : NotepadTest::settings_and_recent_restored()
 PASS   : NotepadTest::cleanupTestCase()
-Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 317ms
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 311ms
 ********* Finished testing of NotepadTest *********

@@ -12,3 +12,6 @@ gdb_dump/*/cores_dump/
 
 .DS_Store
 gdb_dump/*/build/
+# qt 实验的构建产物（CMake 可重建）
+qt/*/build/
+qt/build/

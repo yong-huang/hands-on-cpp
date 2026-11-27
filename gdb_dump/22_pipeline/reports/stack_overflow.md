@@ -4,7 +4,7 @@
 si_signo = 61
 
 ## 崩溃函数
-#0  0x0000aaaaadde0824 in recurse (n=<error reading variable: Cannot access memory at address 0xffffe100ffec>) at crashes/stack_overflow.c:1
+#0  0x0000aaaad8a80824 in recurse (n=<error reading variable: Cannot access memory at address 0xffffc365bfac>) at crashes/stack_overflow.c:1
 
 ## 崩溃行
 stack_overflow.c:1

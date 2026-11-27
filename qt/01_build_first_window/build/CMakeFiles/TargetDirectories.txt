@@ -1,5 +1,0 @@
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/01_build_first_window/build/CMakeFiles/first_window.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/01_build_first_window/build/CMakeFiles/edit_cache.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/01_build_first_window/build/CMakeFiles/rebuild_cache.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/01_build_first_window/build/CMakeFiles/first_window_autogen_timestamp_deps.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/01_build_first_window/build/CMakeFiles/first_window_autogen.dir

@@ -4,7 +4,7 @@
 si_signo = 49
 
 ## 崩溃函数
-#0  __pthread_kill_implementation (threadid=281473754795744, signo=signo@entry=6, no_tid=no_tid@entry=0) at ./nptl/pthread_kill.c:44
+#0  __pthread_kill_implementation (threadid=281472907562720, signo=signo@entry=6, no_tid=no_tid@entry=0) at ./nptl/pthread_kill.c:44
 
 ## 崩溃行
 pthread_kill.c:44

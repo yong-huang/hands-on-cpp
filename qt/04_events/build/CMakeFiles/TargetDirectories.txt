@@ -1,9 +1,0 @@
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/04_events/build/CMakeFiles/events_demo.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/04_events/build/CMakeFiles/test_events.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/04_events/build/CMakeFiles/test.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/04_events/build/CMakeFiles/edit_cache.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/04_events/build/CMakeFiles/rebuild_cache.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/04_events/build/CMakeFiles/events_demo_autogen_timestamp_deps.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/04_events/build/CMakeFiles/events_demo_autogen.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/04_events/build/CMakeFiles/test_events_autogen_timestamp_deps.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/04_events/build/CMakeFiles/test_events_autogen.dir

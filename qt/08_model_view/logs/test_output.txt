@@ -3,9 +3,9 @@ Config: Using QtTest library 6.12.0, Qt 6.12.0 (arm64-little_endian-lp64 shared 
 PASS   : ModelViewTest::initTestCase()
 PASS   : ModelViewTest::filter_and_sort_over_10k()
 PASS   : ModelViewTest::setdata_notifies_datachanged()
-QWARN  : ModelViewTest::insert_performance_vs_tablewidget() qt.qpa.fonts: Populating font family aliases took 73 ms. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost. 
-QDEBUG : ModelViewTest::insert_performance_vs_tablewidget() perf: model=0ms table=6ms (比例 6.0x)
+QWARN  : ModelViewTest::insert_performance_vs_tablewidget() qt.qpa.fonts: Populating font family aliases took 60 ms. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost. 
+QDEBUG : ModelViewTest::insert_performance_vs_tablewidget() perf: model=0ms table=5ms (比例 5.0x)
 PASS   : ModelViewTest::insert_performance_vs_tablewidget()
 PASS   : ModelViewTest::cleanupTestCase()
-Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 147ms
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 120ms
 ********* Finished testing of ModelViewTest *********

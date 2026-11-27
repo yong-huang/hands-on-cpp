@@ -32,7 +32,7 @@
       "tag": "hiding 在此生效",
       "pos": [
         110,
-        215
+        205
       ],
       "size": [
         200,
@@ -47,7 +47,7 @@
       "tag": "overload",
       "pos": [
         110,
-        380
+        360
       ],
       "size": [
         200,
@@ -60,7 +60,7 @@
       "label": "选中函数是虚？",
       "pos": [
         110,
-        490
+        470
       ],
       "size": [
         200,
@@ -74,8 +74,8 @@
       "sublabel": "this 类型 = 访问路径",
       "tag": "非虚 / hiding",
       "pos": [
-        680,
-        400
+        900,
+        340
       ],
       "size": [
         210,
@@ -89,8 +89,8 @@
       "sublabel": "vptr → 表项 → 实现",
       "tag": "override",
       "pos": [
-        680,
-        505
+        900,
+        455
       ],
       "size": [
         210,
@@ -105,10 +105,10 @@
       "tag": "速记",
       "pos": [
         110,
-        500
+        565
       ],
       "size": [
-        780,
+        1000,
         58
       ]
     }
@@ -152,7 +152,10 @@
       "from": "branch",
       "to": "st",
       "label": "否",
-      "variant": "security"
+      "variant": "security",
+      "labelSegment": 0,
+      "labelDx": -30,
+      "labelDy": -16
     },
     {
       "from": "branch",
@@ -160,7 +163,8 @@
       "label": "是",
       "variant": "emphasis",
       "labelSegment": 0,
-      "labelDx": 40
+      "labelDx": 46,
+      "labelDy": 18
     }
   ],
   "cards": [

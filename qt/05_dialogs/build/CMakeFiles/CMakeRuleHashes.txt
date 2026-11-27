@@ -1,5 +1,0 @@
-# Hashes of file build rules.
-c0a590f5cd2637e30dcb62a705f6234d CMakeFiles/dialogs_demo_autogen
-c0a590f5cd2637e30dcb62a705f6234d CMakeFiles/test_dialogs_autogen
-e82fe1307175f39a1d711cba462ef660 dialogs_demo_autogen/timestamp
-095254eb632a35cb97a49307f5631584 test_dialogs_autogen/timestamp

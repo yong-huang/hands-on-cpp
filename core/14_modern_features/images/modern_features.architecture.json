@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "auto/decltype 推导规则与 constexpr 编译期计算",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "components": [
+    {
+      "id": "auto_n",
+      "type": "frontend",
+      "label": "auto：学模板",
+      "sublabel": "去引用、去顶层 const",
+      "tag": "实测 1-5 组",
+      "pos": [
+        110,
+        60
+      ],
+      "size": [
+        220,
+        62
+      ]
+    },
+    {
+      "id": "dt_n",
+      "type": "backend",
+      "label": "decltype(变量)：原样保留",
+      "sublabel": "引用、const、数组都不退化",
+      "tag": "实测 6-10 组",
+      "pos": [
+        110,
+        220
+      ],
+      "size": [
+        220,
+        62
+      ]
+    },
+    {
+      "id": "dp_n",
+      "type": "security",
+      "label": "decltype((x))：表达式视角",
+      "sublabel": "左值 → int&（经典陷阱）",
+      "tag": "实测 11-12 组",
+      "pos": [
+        110,
+        380
+      ],
+      "size": [
+        220,
+        62
+      ]
+    },
+    {
+      "id": "cexp",
+      "type": "backend",
+      "label": "constexpr fib",
+      "sublabel": "编译期算完，两栖函数",
+      "tag": "fib(20)=6765",
+      "pos": [
+        440,
+        140
+      ],
+      "size": [
+        210,
+        62
+      ]
+    },
+    {
+      "id": "uses",
+      "type": "database",
+      "label": "数组大小 + 模板实参",
+      "sublabel": "去掉 constexpr → 编译拒绝",
+      "tag": "对照实验实测",
+      "pos": [
+        440,
+        380
+      ],
+      "size": [
+        210,
+        62
+      ]
+    },
+    {
+      "id": "misc",
+      "type": "database",
+      "label": "C++11/14 合集",
+      "sublabel": "五个小特性各一例",
+      "pos": [
+        770,
+        140
+      ],
+      "size": [
+        220,
+        62
+      ]
+    },
+    {
+      "id": "memo",
+      "type": "external",
+      "label": "auto 学模板 · decltype(变量) 原样保留 · 加括号是表达式 · constexpr 开启编译期计算",
+      "sublabel": "判定口诀",
+      "tag": "速记",
+      "pos": [
+        110,
+        480
+      ],
+      "size": [
+        900,
+        58
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "推导规则（12 组 static_assert）",
+      "wraps": [
+        "auto_n",
+        "dt_n",
+        "dp_n"
+      ],
+      "pad": 18
+    },
+    {
+      "kind": "region",
+      "label": "编译期计算",
+      "wraps": [
+        "cexp",
+        "uses"
+      ],
+      "pad": 18
+    }
+  ],
+  "connections": [
+    {
+      "from": "auto_n",
+      "to": "dt_n"
+    },
+    {
+      "from": "dt_n",
+      "to": "dp_n"
+    },
+    {
+      "from": "cexp",
+      "to": "uses",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "推导口诀",
+      "items": [
+        "auto 学模板：去引用、去顶层 const",
+        "decltype(变量) 原样保留一切",
+        "decltype((x)) 是表达式：左值加引用"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "constexpr 两栖",
+      "items": [
+        "编译期：fib(20)=6765 作数组大小与模板实参",
+        "运行期：同一函数照常调用",
+        "去掉 constexpr → not an integral constant expression"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "C++11/14 合集",
+      "items": [
+        "nullptr 类型安全（0 会错配重载）",
+        "enum class 强类型无隐式漏出",
+        "泛型 lambda：一个模板吃多种容器"
+      ]
+    }
+  ]
+}

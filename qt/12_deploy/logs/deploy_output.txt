@@ -1,20 +1,15 @@
-ERROR: Cannot resolve rpath "@rpath/QtPdf.framework/Versions/A/QtPdf"
-ERROR:  using QList("/opt/homebrew/opt/qtbase/lib", "/opt/homebrew/opt/md4c/lib", "/opt/homebrew/opt/zstd/lib", "/opt/homebrew/Cellar/dbus/1.16.2_1/lib", "/opt/homebrew/opt/graphite2/lib", "/opt/homebrew/opt/brotli/lib", "/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/12_deploy/build/lib")
-ERROR: Cannot resolve rpath "@rpath/QtSvg.framework/Versions/A/QtSvg"
-ERROR:  using QList("/opt/homebrew/opt/qtbase/lib", "/opt/homebrew/opt/md4c/lib", "/opt/homebrew/opt/zstd/lib", "/opt/homebrew/Cellar/dbus/1.16.2_1/lib", "/opt/homebrew/opt/graphite2/lib", "/opt/homebrew/opt/brotli/lib", "/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/12_deploy/build/lib")
-ERROR: Cannot resolve rpath "@rpath/QtVirtualKeyboardQml.framework/Versions/A/QtVirtualKeyboardQml"
-ERROR:  using QList("/opt/homebrew/opt/qtbase/lib", "/opt/homebrew/opt/md4c/lib", "/opt/homebrew/opt/zstd/lib", "/opt/homebrew/Cellar/dbus/1.16.2_1/lib", "/opt/homebrew/opt/graphite2/lib", "/opt/homebrew/opt/brotli/lib", "/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/12_deploy/build/lib")
-ERROR: Cannot resolve rpath "@rpath/QtVirtualKeyboard.framework/Versions/A/QtVirtualKeyboard"
-ERROR:  using QList("/opt/homebrew/opt/qtbase/lib", "/opt/homebrew/opt/md4c/lib", "/opt/homebrew/opt/zstd/lib", "/opt/homebrew/Cellar/dbus/1.16.2_1/lib", "/opt/homebrew/opt/graphite2/lib", "/opt/homebrew/opt/brotli/lib", "/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/12_deploy/build/lib")
-ERROR: Cannot resolve rpath "@rpath/libbrotlicommon.1.dylib"
-ERROR:  using QList("/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/12_deploy/build/NotepadPro.app/Contents/lib", "/opt/homebrew/opt/qt/lib")
-ERROR: Cannot resolve rpath "@rpath/libsharpyuv.0.dylib"
-ERROR:  using QList("/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/12_deploy/build/NotepadPro.app/Contents/lib", "/opt/homebrew/opt/qt/lib")
-ERROR: Cannot resolve rpath "@rpath/libwebp.7.dylib"
-ERROR:  using QList("/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/12_deploy/build/NotepadPro.app/Contents/lib", "/opt/homebrew/opt/qt/lib")
-ERROR: Cannot resolve rpath "@rpath/libsharpyuv.0.dylib"
-ERROR:  using QList("/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/12_deploy/build/NotepadPro.app/Contents/lib", "/opt/homebrew/opt/qt/lib")
-ERROR: Cannot resolve rpath "@rpath/libwebp.7.dylib"
-ERROR:  using QList("/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/12_deploy/build/NotepadPro.app/Contents/lib", "/opt/homebrew/opt/qt/lib")
-ERROR: Cannot resolve rpath "@rpath/libsharpyuv.0.dylib"
-ERROR:  using QList("/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/12_deploy/build/NotepadPro.app/Contents/lib", "/opt/homebrew/opt/qt/lib")
+File exists, skip copy: "build/NotepadPro.app/Contents/PlugIns/platforms/libqcocoa.dylib"
+File exists, skip copy: "build/NotepadPro.app/Contents/PlugIns/styles/libqmacstyle.dylib"
+File exists, skip copy: "build/NotepadPro.app/Contents/PlugIns/imageformats/libqgif.dylib"
+File exists, skip copy: "build/NotepadPro.app/Contents/PlugIns/imageformats/libqicns.dylib"
+File exists, skip copy: "build/NotepadPro.app/Contents/PlugIns/imageformats/libqico.dylib"
+File exists, skip copy: "build/NotepadPro.app/Contents/PlugIns/imageformats/libqjpeg.dylib"
+File exists, skip copy: "build/NotepadPro.app/Contents/PlugIns/imageformats/libqmacheif.dylib"
+File exists, skip copy: "build/NotepadPro.app/Contents/PlugIns/imageformats/libqmacjp2.dylib"
+File exists, skip copy: "build/NotepadPro.app/Contents/PlugIns/imageformats/libqpdf.dylib"
+File exists, skip copy: "build/NotepadPro.app/Contents/PlugIns/imageformats/libqtga.dylib"
+File exists, skip copy: "build/NotepadPro.app/Contents/PlugIns/imageformats/libqtiff.dylib"
+File exists, skip copy: "build/NotepadPro.app/Contents/PlugIns/imageformats/libqwbmp.dylib"
+File exists, skip copy: "build/NotepadPro.app/Contents/PlugIns/imageformats/libqwebp.dylib"
+File exists, skip copy: "build/NotepadPro.app/Contents/PlugIns/iconengines/libqsvgicon.dylib"
+File exists, skip copy: "build/NotepadPro.app/Contents/PlugIns/platforminputcontexts/libqtvirtualkeyboardplugin.dylib"

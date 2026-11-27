@@ -1,5 +1,0 @@
-set(__QT_DEPLOY_TARGETS "dialogs_demo;test_dialogs")
-set(__QT_DEPLOY_TARGET_dialogs_demo_FILE /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/05_dialogs/build/dialogs_demo)
-set(__QT_DEPLOY_TARGET_dialogs_demo_TYPE EXECUTABLE)
-set(__QT_DEPLOY_TARGET_test_dialogs_FILE /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/05_dialogs/build/test_dialogs)
-set(__QT_DEPLOY_TARGET_test_dialogs_TYPE EXECUTABLE)

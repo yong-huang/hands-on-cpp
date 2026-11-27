@@ -1,9 +1,0 @@
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/05_dialogs/build/CMakeFiles/dialogs_demo.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/05_dialogs/build/CMakeFiles/test_dialogs.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/05_dialogs/build/CMakeFiles/test.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/05_dialogs/build/CMakeFiles/edit_cache.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/05_dialogs/build/CMakeFiles/rebuild_cache.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/05_dialogs/build/CMakeFiles/dialogs_demo_autogen_timestamp_deps.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/05_dialogs/build/CMakeFiles/dialogs_demo_autogen.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/05_dialogs/build/CMakeFiles/test_dialogs_autogen_timestamp_deps.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/05_dialogs/build/CMakeFiles/test_dialogs_autogen.dir

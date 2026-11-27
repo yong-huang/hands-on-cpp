@@ -1,9 +1,0 @@
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/06_file_io/build/CMakeFiles/file_io_demo.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/06_file_io/build/CMakeFiles/test_file_io.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/06_file_io/build/CMakeFiles/test.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/06_file_io/build/CMakeFiles/edit_cache.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/06_file_io/build/CMakeFiles/rebuild_cache.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/06_file_io/build/CMakeFiles/file_io_demo_autogen_timestamp_deps.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/06_file_io/build/CMakeFiles/file_io_demo_autogen.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/06_file_io/build/CMakeFiles/test_file_io_autogen_timestamp_deps.dir
-/Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/06_file_io/build/CMakeFiles/test_file_io_autogen.dir

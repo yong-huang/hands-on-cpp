@@ -1,4 +1,4 @@
-<svg viewBox="0 0 948 655" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase" style="" width="948" height="655" xmlns="http://www.w3.org/2000/svg"><style>@font-face { font-family: 'JetBrains Mono'; font-weight: 400; src: local('JetBrains Mono'), local('JetBrainsMono-Regular'); }
+<svg viewBox="-38 -38 1206 701" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase" style="" width="1206" height="701" xmlns="http://www.w3.org/2000/svg"><style>@font-face { font-family: 'JetBrains Mono'; font-weight: 400; src: local('JetBrains Mono'), local('JetBrainsMono-Regular'); }
 @font-face { font-family: 'JetBrains Mono'; font-weight: 500; src: local('JetBrains Mono'), local('JetBrainsMono-Regular'); }
 @font-face { font-family: 'JetBrains Mono'; font-weight: 600; src: local('JetBrains Mono'), local('JetBrainsMono-Regular'); }
 @font-face { font-family: 'JetBrains Mono'; font-weight: 700; src: local('JetBrains Mono'), local('JetBrainsMono-Regular'); }
@@ -310,16 +310,16 @@ rect.c-bg-rect { fill: var(--bg); }
         <rect width="100%" height="100%" fill="url(#grid)"/>
 
         <!-- Boundaries (behind everything) -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="编译期" x="92" y="26" width="236" height="546" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="编译期" x="92" y="26" width="236" height="526" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="运行期" x="662" y="376" width="246" height="211" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="运行期" x="882" y="316" width="246" height="221" rx="12" class="c-region" stroke-width="1"/>
 
         <!-- Connection paths (before components for correct z-order) -->
-        <path data-edge-from="call" data-edge-to="lookup" data-edge-key="0" data-composition-points="210,112;210,215" d="M 210 112 L 210 215" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="lookup" data-edge-to="resolve" data-edge-key="1" data-composition-points="210,277;210,380" d="M 210 277 L 210 380" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="resolve" data-edge-to="branch" data-edge-key="2" data-composition-points="210,442;210,490" d="M 210 442 L 210 490" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="branch" data-edge-to="st" data-edge-label="否" data-edge-key="3" data-composition-points="310,514;495,514;495,431;680,431" d="M 310 514 L 487 514 Q 495 514 495 506 L 495 439 Q 495 431 503 431 L 680 431" class="a-security" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
-        <path data-edge-from="branch" data-edge-to="dyn" data-edge-label="是" data-edge-key="4" data-composition-points="310,528;680,528" d="M 310 528 L 680 528" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="call" data-edge-to="lookup" data-edge-key="0" data-composition-points="210,112;210,205" d="M 210 112 L 210 205" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="lookup" data-edge-to="resolve" data-edge-key="1" data-composition-points="210,267;210,360" d="M 210 267 L 210 360" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="resolve" data-edge-to="branch" data-edge-key="2" data-composition-points="210,422;210,470" d="M 210 422 L 210 470" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="branch" data-edge-to="st" data-edge-label="否" data-edge-key="3" data-composition-points="310,494;605,494;605,371;900,371" d="M 310 494 L 597 494 Q 605 494 605 486 L 605 379 Q 605 371 613 371 L 900 371" class="a-security" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+        <path data-edge-from="branch" data-edge-to="dyn" data-edge-label="是" data-edge-key="4" data-composition-points="310,508;605,508;605,486;900,486" d="M 310 508 L 597 508 Q 605 508 605 500 L 605 494 Q 605 486 613 486 L 900 486" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
 
         <!-- Components -->
         <g id="node-call" data-node-id="call" data-node-label="调用点 obj.f(x)" tabindex="0" role="button" aria-label="聚焦调用点 obj.f(x)，从静态类型出发, 编译期" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="从静态类型出发" data-node-context="编译期">
@@ -338,64 +338,77 @@ rect.c-bg-rect { fill: var(--bg); }
 
         <g id="node-lookup" data-node-id="lookup" data-node-label="名字查找" tabindex="0" role="button" aria-label="聚焦名字查找，收集可见的同名函数, 编译期" aria-pressed="false" data-node-kind="backend" data-node-sublabel="收集可见的同名函数" data-node-tag="hiding 在此生效" data-node-context="编译期">
           <title>名字查找 · 收集可见的同名函数 · 编译期 · hiding 在此生效</title>
-          <rect x="110" y="215" width="200" height="62" rx="6" class="c-mask"/>
-          <rect x="110" y="215" width="200" height="62" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(116 221) scale(0.6875)">
+          <rect x="110" y="205" width="200" height="62" rx="6" class="c-mask"/>
+          <rect x="110" y="205" width="200" height="62" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(116 211) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="210" y="244" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">名字查找</text>
-        <text x="210" y="260" class="t-muted" font-size="9" text-anchor="middle">收集可见的同名函数</text>
-        <text x="210" y="269" class="t-backend" font-size="7" text-anchor="middle">hiding 在此生效</text>
+          <text data-node-label="" x="210" y="234" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">名字查找</text>
+        <text x="210" y="250" class="t-muted" font-size="9" text-anchor="middle">收集可见的同名函数</text>
+        <text x="210" y="259" class="t-backend" font-size="7" text-anchor="middle">hiding 在此生效</text>
         </g>
 
         <g id="node-resolve" data-node-id="resolve" data-node-label="重载决议" tabindex="0" role="button" aria-label="聚焦重载决议，按实参选最佳匹配, 编译期" aria-pressed="false" data-node-kind="backend" data-node-sublabel="按实参选最佳匹配" data-node-tag="overload" data-node-context="编译期">
           <title>重载决议 · 按实参选最佳匹配 · 编译期 · overload</title>
-          <rect x="110" y="380" width="200" height="62" rx="6" class="c-mask"/>
-          <rect x="110" y="380" width="200" height="62" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(116 386) scale(0.6875)">
+          <rect x="110" y="360" width="200" height="62" rx="6" class="c-mask"/>
+          <rect x="110" y="360" width="200" height="62" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(116 366) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="210" y="409" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">重载决议</text>
-        <text x="210" y="425" class="t-muted" font-size="9" text-anchor="middle">按实参选最佳匹配</text>
-        <text x="210" y="434" class="t-backend" font-size="7" text-anchor="middle">overload</text>
+          <text data-node-label="" x="210" y="389" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">重载决议</text>
+        <text x="210" y="405" class="t-muted" font-size="9" text-anchor="middle">按实参选最佳匹配</text>
+        <text x="210" y="414" class="t-backend" font-size="7" text-anchor="middle">overload</text>
         </g>
 
         <g id="node-branch" data-node-id="branch" data-node-label="选中函数是虚？" tabindex="0" role="button" aria-label="聚焦选中函数是虚？，编译期" aria-pressed="false" data-node-kind="security" data-node-context="编译期">
           <title>选中函数是虚？ · 编译期</title>
-          <rect x="110" y="490" width="200" height="62" rx="6" class="c-mask"/>
-          <rect x="110" y="490" width="200" height="62" rx="6" class="c-security" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(116 496) scale(0.6875)">
+          <rect x="110" y="470" width="200" height="62" rx="6" class="c-mask"/>
+          <rect x="110" y="470" width="200" height="62" rx="6" class="c-security" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(116 476) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" x="210" y="525" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">选中函数是虚？</text>
+          <text data-node-label="" x="210" y="505" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">选中函数是虚？</text>
         </g>
 
         <g id="node-st" data-node-id="st" data-node-label="按静态类型直调" tabindex="0" role="button" aria-label="聚焦按静态类型直调，this 类型 = 访问路径, 运行期" aria-pressed="false" data-node-kind="backend" data-node-sublabel="this 类型 = 访问路径" data-node-tag="非虚 / hiding" data-node-context="运行期">
           <title>按静态类型直调 · this 类型 = 访问路径 · 运行期 · 非虚 / hiding</title>
-          <rect x="680" y="400" width="210" height="62" rx="6" class="c-mask"/>
-          <rect x="680" y="400" width="210" height="62" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(686 406) scale(0.6875)">
+          <rect x="900" y="340" width="210" height="62" rx="6" class="c-mask"/>
+          <rect x="900" y="340" width="210" height="62" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(906 346) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="785" y="429" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">按静态类型直调</text>
-        <text x="785" y="445" class="t-muted" font-size="9" text-anchor="middle">this 类型 = 访问路径</text>
-        <text x="785" y="454" class="t-backend" font-size="7" text-anchor="middle">非虚 / hiding</text>
+          <text data-node-label="" x="1005" y="369" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">按静态类型直调</text>
+        <text x="1005" y="385" class="t-muted" font-size="9" text-anchor="middle">this 类型 = 访问路径</text>
+        <text x="1005" y="394" class="t-backend" font-size="7" text-anchor="middle">非虚 / hiding</text>
         </g>
 
         <g id="node-dyn" data-node-id="dyn" data-node-label="查 vtable 分发" tabindex="0" role="button" aria-label="聚焦查 vtable 分发，vptr → 表项 → 实现, 运行期" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="vptr → 表项 → 实现" data-node-tag="override" data-node-context="运行期">
           <title>查 vtable 分发 · vptr → 表项 → 实现 · 运行期 · override</title>
-          <rect x="680" y="505" width="210" height="62" rx="6" class="c-mask"/>
-          <rect x="680" y="505" width="210" height="62" rx="6" class="c-messagebus" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(686 511) scale(0.6875)">
+          <rect x="900" y="455" width="210" height="62" rx="6" class="c-mask"/>
+          <rect x="900" y="455" width="210" height="62" rx="6" class="c-messagebus" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(906 461) scale(0.6875)">
             <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
             <circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
             <circle cx="10.5" cy="8" r="1" class="sigil-fill"/>
             <circle cx="7" cy="11.5" r="1" class="sigil-fill"/>
           </g>
-          <text data-node-label="" x="785" y="534" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">查 vtable 分发</text>
-        <text x="785" y="550" class="t-muted" font-size="9" text-anchor="middle">vptr → 表项 → 实现</text>
-        <text x="785" y="559" class="t-messagebus" font-size="7" text-anchor="middle">override</text>
+          <text data-node-label="" x="1005" y="484" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">查 vtable 分发</text>
+        <text x="1005" y="500" class="t-muted" font-size="9" text-anchor="middle">vptr → 表项 → 实现</text>
+        <text x="1005" y="509" class="t-messagebus" font-size="7" text-anchor="middle">override</text>
+        </g>
+
+        <g id="node-memo" data-node-id="memo" data-node-label="overload 看参数 · override 看虚表 · hiding 看访问路径" tabindex="0" role="button" aria-label="聚焦overload 看参数 · override 看虚表 · hiding 看访问路径，三种机制的判定口诀, 架构组件" aria-pressed="false" data-node-kind="external" data-node-sublabel="三种机制的判定口诀" data-node-tag="速记" data-node-context="架构组件">
+          <title>overload 看参数 · override 看虚表 · hiding 看访问路径 · 三种机制的判定口诀 · 架构组件 · 速记</title>
+          <rect x="110" y="565" width="1000" height="58" rx="6" class="c-mask"/>
+          <rect x="110" y="565" width="1000" height="58" rx="6" class="c-external" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(116 571) scale(0.6875)">
+            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
+            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
+          </g>
+          <text data-node-label="" x="610" y="592" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">overload 看参数 · override 看虚表 · hiding 看访问路径</text>
+        <text x="610" y="608" class="t-muted" font-size="9" text-anchor="middle">三种机制的判定口诀</text>
+        <text x="610" y="615" class="t-external" font-size="7" text-anchor="middle">速记</text>
         </g>
 
         <!-- Connection labels -->
@@ -403,12 +416,12 @@ rect.c-bg-rect { fill: var(--bg); }
 
 
         <g data-edge-from="branch" data-edge-to="st" data-edge-label="否" data-edge-key="3">
-          <rect x="480" y="452.5" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="495" y="462.5" class="t-security" font-size="8" text-anchor="middle">否</text>
+          <rect x="412.5" y="458" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="427.5" y="468" class="t-security" font-size="8" text-anchor="middle">否</text>
         </g>
         <g data-edge-from="branch" data-edge-to="dyn" data-edge-label="是" data-edge-key="4">
-          <rect x="520" y="508" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="535" y="518" class="t-backend" font-size="8" text-anchor="middle">是</text>
+          <rect x="488.5" y="506" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="503.5" y="516" class="t-backend" font-size="8" text-anchor="middle">是</text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
@@ -418,8 +431,8 @@ rect.c-bg-rect { fill: var(--bg); }
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="运行期">
-          <rect data-graph-role="structural-frame-label-mask" x="666" y="380" width="42.4" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="670" y="393" class="t-cloud" font-size="9" font-weight="600">运行期</text>
+          <rect data-graph-role="structural-frame-label-mask" x="886" y="320" width="42.4" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="890" y="333" class="t-cloud" font-size="9" font-weight="600">运行期</text>
         </g>
 
         <!-- Legend -->

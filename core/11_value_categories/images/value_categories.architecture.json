@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "std::move 的本质：它不搬资源，只改标签",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "components": [
+    {
+      "id": "p",
+      "type": "frontend",
+      "label": "Probe p",
+      "sublabel": "具名变量 → 左值",
+      "tag": "f(p) 走 Probe&",
+      "pos": [
+        110,
+        60
+      ],
+      "size": [
+        200,
+        62
+      ]
+    },
+    {
+      "id": "rr",
+      "type": "frontend",
+      "label": "auto&& rr",
+      "sublabel": "具名右值引用仍是左值",
+      "tag": "f(rr) 走 Probe&",
+      "pos": [
+        110,
+        240
+      ],
+      "size": [
+        200,
+        62
+      ]
+    },
+    {
+      "id": "mv",
+      "type": "messagebus",
+      "label": "std::move(x)",
+      "sublabel": "= static_cast<T&&>(x)",
+      "tag": "只改标签不搬资源",
+      "pos": [
+        520,
+        150
+      ],
+      "size": [
+        220,
+        62
+      ]
+    },
+    {
+      "id": "tmp",
+      "type": "frontend",
+      "label": "Probe(\"临时\")",
+      "sublabel": "纯右值 → 即将销毁",
+      "tag": "f(临时) 走 Probe&&",
+      "pos": [
+        110,
+        420
+      ],
+      "size": [
+        200,
+        62
+      ]
+    },
+    {
+      "id": "rv",
+      "type": "security",
+      "label": "右值标签 T&&",
+      "sublabel": "绑定移动构造 / Probe&& 重载",
+      "tag": "f(std::move(p)) 走 Probe&&",
+      "pos": [
+        900,
+        150
+      ],
+      "size": [
+        220,
+        62
+      ]
+    },
+    {
+      "id": "mvctor",
+      "type": "database",
+      "label": "移动构造函数",
+      "sublabel": "真正的资源搬运工",
+      "tag": "noexcept 见项目 6",
+      "pos": [
+        900,
+        420
+      ],
+      "size": [
+        220,
+        62
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "表达式（值类别在此产生）",
+      "wraps": [
+        "p",
+        "rr",
+        "tmp"
+      ],
+      "pad": 18
+    },
+    {
+      "kind": "region",
+      "label": "转换与分发",
+      "wraps": [
+        "mv",
+        "rv"
+      ],
+      "pad": 18
+    }
+  ],
+  "connections": [
+    {
+      "from": "p",
+      "to": "mv",
+      "label": "标记为将亡"
+    },
+    {
+      "from": "rr",
+      "to": "mv",
+      "label": "move 归还右值身份"
+    },
+    {
+      "from": "tmp",
+      "to": "rv",
+      "label": "本就是右值"
+    },
+    {
+      "from": "mv",
+      "to": "rv",
+      "label": "产出 T&&",
+      "variant": "emphasis"
+    },
+    {
+      "from": "rv",
+      "to": "mvctor",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "判定口诀（10 组实测）",
+      "items": [
+        "具名 → 左值；字面量/临时/返回值 → 右值",
+        "具名右值引用 rr 本身是左值（第 7 组）",
+        "std::move(rr) 才归还右值身份（第 8 组）"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "move 是转换不是搬运",
+      "items": [
+        "手写 my_move 一行：static_cast<T&&>(t)",
+        "真正搬资源的是移动构造函数",
+        "move 后源对象'有效但未指定'（项目 6 实测）"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "const 右值的兜底",
+      "items": [
+        "std::move(cp) 产出 const 右值",
+        "无 const&& 重载时退绑 const Probe&",
+        "const 成员使 move 静默退化为拷贝"
+      ]
+    }
+  ]
+}

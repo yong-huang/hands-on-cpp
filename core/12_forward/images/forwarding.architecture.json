@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "完美转发链路：万能引用记住类别，std::forward 归还类别",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "components": [
+    {
+      "id": "lv",
+      "type": "frontend",
+      "label": "左值实参 w",
+      "sublabel": "invoke(make_copy, w)",
+      "tag": "T = Widget&",
+      "pos": [
+        110,
+        60
+      ],
+      "size": [
+        200,
+        62
+      ]
+    },
+    {
+      "id": "rv",
+      "type": "frontend",
+      "label": "右值实参 Widget(9)",
+      "sublabel": "invoke(make_copy, 临时)",
+      "tag": "T = Widget",
+      "pos": [
+        110,
+        300
+      ],
+      "size": [
+        200,
+        62
+      ]
+    },
+    {
+      "id": "wrap",
+      "type": "backend",
+      "label": "万能引用形参",
+      "sublabel": "Args&&… 经折叠记住类别",
+      "tag": "收包只完成一半",
+      "pos": [
+        480,
+        140
+      ],
+      "size": [
+        210,
+        62
+      ]
+    },
+    {
+      "id": "fwd",
+      "type": "messagebus",
+      "label": "std::forward<Args>",
+      "sublabel": "归还原类别",
+      "tag": "漏写 → 全退化拷贝",
+      "pos": [
+        480,
+        420
+      ],
+      "size": [
+        210,
+        62
+      ]
+    },
+    {
+      "id": "cp",
+      "type": "database",
+      "label": "内层拷贝构造",
+      "sublabel": "左值路径：1 拷贝",
+      "pos": [
+        860,
+        60
+      ],
+      "size": [
+        200,
+        58
+      ]
+    },
+    {
+      "id": "mv",
+      "type": "database",
+      "label": "内层移动构造",
+      "sublabel": "右值路径：0 拷贝",
+      "tag": "forward 的回报",
+      "pos": [
+        860,
+        300
+      ],
+      "size": [
+        200,
+        58
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "调用方",
+      "wraps": [
+        "lv",
+        "rv"
+      ],
+      "pad": 18
+    },
+    {
+      "kind": "region",
+      "label": "包装层（万能引用）",
+      "wraps": [
+        "wrap",
+        "fwd"
+      ],
+      "pad": 18
+    },
+    {
+      "kind": "region",
+      "label": "内层（按类别落位）",
+      "wraps": [
+        "cp",
+        "mv"
+      ],
+      "pad": 18
+    }
+  ],
+  "connections": [
+    {
+      "from": "lv",
+      "to": "wrap",
+      "label": "推导 T = Widget&"
+    },
+    {
+      "from": "rv",
+      "to": "wrap",
+      "label": "推导 T = Widget"
+    },
+    {
+      "from": "wrap",
+      "to": "fwd",
+      "label": "透传实参",
+      "variant": "security",
+      "labelSegment": 0,
+      "labelDy": 40
+    },
+    {
+      "from": "fwd",
+      "to": "cp"
+    },
+    {
+      "from": "fwd",
+      "to": "mv",
+      "variant": "emphasis",
+      "label": "右值归位",
+      "labelDx": 70
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "引用折叠四规则",
+      "items": [
+        "& & → &　& && → &",
+        "&& & → &　&& && → &&",
+        "记法：出现左值引用 & 就折叠成 &；全 && 才是 &&"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "漏写 forward 的代价",
+      "items": [
+        "args 是具名形参 → 永远是左值",
+        "实测：右值进来也多付 1 次拷贝",
+        "万能引用收包只完成一半，forward 才算完"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "实测计数（右值路径）",
+      "items": [
+        "正确 forward：copies=0，moves=1",
+        "漏写 forward：copies=1，moves=0",
+        "emplace_back 是转发思想的容器级落地"
+      ]
+    }
+  ]
+}

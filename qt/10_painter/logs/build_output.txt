@@ -3,10 +3,7 @@
 -- Generating done (0.0s)
 -- Build files have been written to: /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/10_painter/build
 [  0%] Built target painter_demo_autogen_timestamp_deps
-[ 12%] Automatic MOC for target painter_demo
 [ 12%] Built target painter_demo_autogen
-[ 25%] Building CXX object CMakeFiles/painter_demo.dir/main.cpp.o
-[ 37%] Linking CXX executable painter_demo
 [ 50%] Built target painter_demo
 [ 50%] Built target test_canvas_autogen_timestamp_deps
 [ 62%] Built target test_canvas_autogen

@@ -1,5 +1,0 @@
-set(__QT_DEPLOY_TARGETS "form_demo;test_form")
-set(__QT_DEPLOY_TARGET_form_demo_FILE /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/03_layout_form/build/form_demo)
-set(__QT_DEPLOY_TARGET_form_demo_TYPE EXECUTABLE)
-set(__QT_DEPLOY_TARGET_test_form_FILE /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/03_layout_form/build/test_form)
-set(__QT_DEPLOY_TARGET_test_form_TYPE EXECUTABLE)

@@ -1,5 +1,0 @@
-set(__QT_DEPLOY_TARGETS "mv_demo;test_model")
-set(__QT_DEPLOY_TARGET_mv_demo_FILE /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/08_model_view/build/mv_demo)
-set(__QT_DEPLOY_TARGET_mv_demo_TYPE EXECUTABLE)
-set(__QT_DEPLOY_TARGET_test_model_FILE /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/08_model_view/build/test_model)
-set(__QT_DEPLOY_TARGET_test_model_TYPE EXECUTABLE)

@@ -1,4 +1,4 @@
-qt.qpa.fonts: Populating font family aliases took 56 ms. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost. 
+qt.qpa.fonts: Populating font family aliases took 63 ms. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost. 
 assert: tab4spaces=1, saved=1, events=9
   log: KeyPress:72
   log: KeyPress:69

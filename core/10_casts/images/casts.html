@@ -5004,7 +5004,7 @@
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / 图版 04">
-      <svg viewBox="0 0 1018 830" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase">
+      <svg viewBox="0 0 1318 686" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase">
         <title id="archify-diagram-title">四种 cast 的检查强度梯度：从运行期 RTTI 到纯位重解释</title>
         <desc id="archify-diagram-description">由 Archify 生成的架构图。</desc>
         <!-- Definitions -->
@@ -5030,140 +5030,153 @@
         <rect width="100%" height="100%" fill="url(#grid)" />
 
         <!-- Boundaries (behind everything) -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="具名转换（意图可读）" x="92" y="36" width="296" height="586" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="具名转换（意图可读）" x="92" y="26" width="296" height="421" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="实测证据" x="682" y="36" width="296" height="586" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="实测证据" x="982" y="26" width="296" height="421" rx="12" class="c-region" stroke-width="1"/>
 
         <!-- Connection paths (before components for correct z-order) -->
-        <path data-edge-from="dyn" data-edge-to="rtti" data-edge-label="机制依赖" data-edge-key="0" data-composition-points="370,91;700,91" d="M 370 91 L 700 91" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="rtti" data-edge-to="nonpoly" data-edge-key="1" data-composition-points="830,122;830,220" d="M 830 122 L 830 220" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="dyn" data-edge-to="rtti" data-edge-label="机制依赖" data-edge-key="0" data-composition-points="370,81;1000,81" d="M 370 81 L 1000 81" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="rtti" data-edge-to="nonpoly" data-edge-key="1" data-composition-points="1130,112;1130,155" d="M 1130 112 L 1130 155" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
 
         <!-- Components -->
         <g id="node-dyn" data-node-id="dyn" data-node-label="dynamic_cast" tabindex="0" role="button" aria-label="聚焦dynamic_cast，运行期查 RTTI，失败 nullptr / bad_cast, 具名转换（意图可读）" aria-pressed="false" data-node-kind="security" data-node-sublabel="运行期查 RTTI，失败 nullptr / bad_cast" data-node-tag="检查最强" data-node-context="具名转换（意图可读）">
           <title>dynamic_cast · 运行期查 RTTI，失败 nullptr / bad_cast · 具名转换（意图可读） · 检查最强</title>
-          <rect x="110" y="60" width="260" height="62" rx="6" class="c-mask"/>
-          <rect x="110" y="60" width="260" height="62" rx="6" class="c-security" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(116 66) scale(0.6875)">
+          <rect x="110" y="50" width="260" height="62" rx="6" class="c-mask"/>
+          <rect x="110" y="50" width="260" height="62" rx="6" class="c-security" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(116 56) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="240" y="89" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">dynamic_cast</text>
-        <text data-detail="context" x="240" y="105" class="t-muted" font-size="9" text-anchor="middle">运行期查 RTTI，失败 nullptr / bad_cast</text>
-        <text data-detail="fine" x="240" y="114" class="t-security" font-size="7" text-anchor="middle">检查最强</text>
+          <text data-node-label="" data-detail-anchor="" x="240" y="79" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">dynamic_cast</text>
+        <text data-detail="context" x="240" y="95" class="t-muted" font-size="9" text-anchor="middle">运行期查 RTTI，失败 nullptr / bad_cast</text>
+        <text data-detail="fine" x="240" y="104" class="t-security" font-size="7" text-anchor="middle">检查最强</text>
         </g>
 
         <g id="node-stat" data-node-id="stat" data-node-label="static_cast" tabindex="0" role="button" aria-label="聚焦static_cast，编译期良性转换，下行靠自律, 具名转换（意图可读）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="编译期良性转换，下行靠自律" data-node-context="具名转换（意图可读）">
           <title>static_cast · 编译期良性转换，下行靠自律 · 具名转换（意图可读）</title>
-          <rect x="110" y="220" width="260" height="62" rx="6" class="c-mask"/>
-          <rect x="110" y="220" width="260" height="62" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(116 226) scale(0.6875)">
+          <rect x="110" y="155" width="260" height="62" rx="6" class="c-mask"/>
+          <rect x="110" y="155" width="260" height="62" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(116 161) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="240" y="249" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">static_cast</text>
-        <text data-detail="context" x="240" y="265" class="t-muted" font-size="9" text-anchor="middle">编译期良性转换，下行靠自律</text>
+          <text data-node-label="" data-detail-anchor="" x="240" y="184" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">static_cast</text>
+        <text data-detail="context" x="240" y="200" class="t-muted" font-size="9" text-anchor="middle">编译期良性转换，下行靠自律</text>
         </g>
 
         <g id="node-cst" data-node-id="cst" data-node-label="const_cast" tabindex="0" role="button" aria-label="聚焦const_cast，去 const 标签；写真 const = UB, 具名转换（意图可读）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="去 const 标签；写真 const = UB" data-node-tag="实测两路读数 20/99" data-node-context="具名转换（意图可读）">
           <title>const_cast · 去 const 标签；写真 const = UB · 具名转换（意图可读） · 实测两路读数 20/99</title>
-          <rect x="110" y="380" width="260" height="62" rx="6" class="c-mask"/>
-          <rect x="110" y="380" width="260" height="62" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(116 386) scale(0.6875)">
+          <rect x="110" y="260" width="260" height="62" rx="6" class="c-mask"/>
+          <rect x="110" y="260" width="260" height="62" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(116 266) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="240" y="409" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">const_cast</text>
-        <text data-detail="context" x="240" y="425" class="t-muted" font-size="9" text-anchor="middle">去 const 标签；写真 const = UB</text>
-        <text data-detail="fine" x="240" y="434" class="t-backend" font-size="7" text-anchor="middle">实测两路读数 20/99</text>
+          <text data-node-label="" data-detail-anchor="" x="240" y="289" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">const_cast</text>
+        <text data-detail="context" x="240" y="305" class="t-muted" font-size="9" text-anchor="middle">去 const 标签；写真 const = UB</text>
+        <text data-detail="fine" x="240" y="314" class="t-backend" font-size="7" text-anchor="middle">实测两路读数 20/99</text>
         </g>
 
         <g id="node-rcast" data-node-id="rcast" data-node-label="reinterpret_cast" tabindex="0" role="button" aria-label="聚焦reinterpret_cast，纯位重解释，无检查无转换, 具名转换（意图可读）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="纯位重解释，无检查无转换" data-node-context="具名转换（意图可读）">
           <title>reinterpret_cast · 纯位重解释，无检查无转换 · 具名转换（意图可读）</title>
-          <rect x="110" y="540" width="260" height="62" rx="6" class="c-mask"/>
-          <rect x="110" y="540" width="260" height="62" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(116 546) scale(0.6875)">
+          <rect x="110" y="365" width="260" height="62" rx="6" class="c-mask"/>
+          <rect x="110" y="365" width="260" height="62" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(116 371) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="240" y="569" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">reinterpret_cast</text>
-        <text data-detail="context" x="240" y="585" class="t-muted" font-size="9" text-anchor="middle">纯位重解释，无检查无转换</text>
+          <text data-node-label="" data-detail-anchor="" x="240" y="394" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">reinterpret_cast</text>
+        <text data-detail="context" x="240" y="410" class="t-muted" font-size="9" text-anchor="middle">纯位重解释，无检查无转换</text>
         </g>
 
         <g id="node-cstyle" data-node-id="cstyle" data-node-label="(T)x C 风格" tabindex="0" role="button" aria-label="聚焦(T)x C 风格，四者全能做，抹掉意图, 架构组件" aria-pressed="false" data-node-kind="security" data-node-sublabel="四者全能做，抹掉意图" data-node-tag="禁用" data-node-context="架构组件">
           <title>(T)x C 风格 · 四者全能做，抹掉意图 · 架构组件 · 禁用</title>
-          <rect x="110" y="700" width="260" height="62" rx="6" class="c-mask"/>
-          <rect x="110" y="700" width="260" height="62" rx="6" class="c-security" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(116 706) scale(0.6875)">
+          <rect x="110" y="470" width="260" height="62" rx="6" class="c-mask"/>
+          <rect x="110" y="470" width="260" height="62" rx="6" class="c-security" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(116 476) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="240" y="729" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">(T)x C 风格</text>
-        <text data-detail="context" x="240" y="745" class="t-muted" font-size="9" text-anchor="middle">四者全能做，抹掉意图</text>
-        <text data-detail="fine" x="240" y="754" class="t-security" font-size="7" text-anchor="middle">禁用</text>
+          <text data-node-label="" data-detail-anchor="" x="240" y="499" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">(T)x C 风格</text>
+        <text data-detail="context" x="240" y="515" class="t-muted" font-size="9" text-anchor="middle">四者全能做，抹掉意图</text>
+        <text data-detail="fine" x="240" y="524" class="t-security" font-size="7" text-anchor="middle">禁用</text>
         </g>
 
         <g id="node-rtti" data-node-id="rtti" data-node-label="RTTI 挂在虚表旁" tabindex="0" role="button" aria-label="聚焦RTTI 挂在虚表旁，无虚函数 → 无 RTTI, 实测证据" aria-pressed="false" data-node-kind="database" data-node-sublabel="无虚函数 → 无 RTTI" data-node-context="实测证据">
           <title>RTTI 挂在虚表旁 · 无虚函数 → 无 RTTI · 实测证据</title>
-          <rect x="700" y="60" width="260" height="62" rx="6" class="c-mask"/>
-          <rect x="700" y="60" width="260" height="62" rx="6" class="c-database" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(706 66) scale(0.6875)">
+          <rect x="1000" y="50" width="260" height="62" rx="6" class="c-mask"/>
+          <rect x="1000" y="50" width="260" height="62" rx="6" class="c-database" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1006 56) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="830" y="89" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">RTTI 挂在虚表旁</text>
-        <text data-detail="context" x="830" y="105" class="t-muted" font-size="9" text-anchor="middle">无虚函数 → 无 RTTI</text>
+          <text data-node-label="" data-detail-anchor="" x="1130" y="79" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">RTTI 挂在虚表旁</text>
+        <text data-detail="context" x="1130" y="95" class="t-muted" font-size="9" text-anchor="middle">无虚函数 → 无 RTTI</text>
         </g>
 
         <g id="node-nonpoly" data-node-id="nonpoly" data-node-label="实测：not polymorphic" tabindex="0" role="button" aria-label="聚焦实测：not polymorphic，无虚类 dynamic_cast 编译拒绝, 实测证据" aria-pressed="false" data-node-kind="database" data-node-sublabel="无虚类 dynamic_cast 编译拒绝" data-node-context="实测证据">
           <title>实测：not polymorphic · 无虚类 dynamic_cast 编译拒绝 · 实测证据</title>
-          <rect x="700" y="220" width="260" height="62" rx="6" class="c-mask"/>
-          <rect x="700" y="220" width="260" height="62" rx="6" class="c-database" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(706 226) scale(0.6875)">
+          <rect x="1000" y="155" width="260" height="62" rx="6" class="c-mask"/>
+          <rect x="1000" y="155" width="260" height="62" rx="6" class="c-database" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1006 161) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="830" y="249" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">实测：not polymorphic</text>
-        <text data-detail="context" x="830" y="265" class="t-muted" font-size="9" text-anchor="middle">无虚类 dynamic_cast 编译拒绝</text>
+          <text data-node-label="" data-detail-anchor="" x="1130" y="184" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">实测：not polymorphic</text>
+        <text data-detail="context" x="1130" y="200" class="t-muted" font-size="9" text-anchor="middle">无虚类 dynamic_cast 编译拒绝</text>
         </g>
 
         <g id="node-ub" data-node-id="ub" data-node-label="实测 UB 现场" tabindex="0" role="button" aria-label="聚焦实测 UB 现场，直接读 20 / 指针读 99, 实测证据" aria-pressed="false" data-node-kind="database" data-node-sublabel="直接读 20 / 指针读 99" data-node-tag="同一变量两个读数" data-node-context="实测证据">
           <title>实测 UB 现场 · 直接读 20 / 指针读 99 · 实测证据 · 同一变量两个读数</title>
-          <rect x="700" y="380" width="260" height="62" rx="6" class="c-mask"/>
-          <rect x="700" y="380" width="260" height="62" rx="6" class="c-database" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(706 386) scale(0.6875)">
+          <rect x="1000" y="260" width="260" height="62" rx="6" class="c-mask"/>
+          <rect x="1000" y="260" width="260" height="62" rx="6" class="c-database" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1006 266) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="830" y="409" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">实测 UB 现场</text>
-        <text data-detail="context" x="830" y="425" class="t-muted" font-size="9" text-anchor="middle">直接读 20 / 指针读 99</text>
-        <text data-detail="fine" x="830" y="434" class="t-database" font-size="7" text-anchor="middle">同一变量两个读数</text>
+          <text data-node-label="" data-detail-anchor="" x="1130" y="289" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">实测 UB 现场</text>
+        <text data-detail="context" x="1130" y="305" class="t-muted" font-size="9" text-anchor="middle">直接读 20 / 指针读 99</text>
+        <text data-detail="fine" x="1130" y="314" class="t-database" font-size="7" text-anchor="middle">同一变量两个读数</text>
         </g>
 
         <g id="node-paths" data-node-id="paths" data-node-label="两条失败路径" tabindex="0" role="button" aria-label="聚焦两条失败路径，指针版 nullptr · 引用版 bad_cast, 实测证据" aria-pressed="false" data-node-kind="database" data-node-sublabel="指针版 nullptr · 引用版 bad_cast" data-node-context="实测证据">
           <title>两条失败路径 · 指针版 nullptr · 引用版 bad_cast · 实测证据</title>
-          <rect x="700" y="540" width="260" height="62" rx="6" class="c-mask"/>
-          <rect x="700" y="540" width="260" height="62" rx="6" class="c-database" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(706 546) scale(0.6875)">
+          <rect x="1000" y="365" width="260" height="62" rx="6" class="c-mask"/>
+          <rect x="1000" y="365" width="260" height="62" rx="6" class="c-database" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1006 371) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="830" y="569" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">两条失败路径</text>
-        <text data-detail="context" x="830" y="585" class="t-muted" font-size="9" text-anchor="middle">指针版 nullptr · 引用版 bad_cast</text>
+          <text data-node-label="" data-detail-anchor="" x="1130" y="394" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">两条失败路径</text>
+        <text data-detail="context" x="1130" y="410" class="t-muted" font-size="9" text-anchor="middle">指针版 nullptr · 引用版 bad_cast</text>
+        </g>
+
+        <g id="node-memo" data-node-id="memo" data-node-label="上行 static · 多态下行 dynamic · 去标签 const · 位重解释 reinterpret" tabindex="0" role="button" aria-label="聚焦上行 static · 多态下行 dynamic · 去标签 const · 位重解释 reinterpret，选型口诀（C 风格 (T)x 禁用）, 架构组件" aria-pressed="false" data-node-kind="external" data-node-sublabel="选型口诀（C 风格 (T)x 禁用）" data-node-tag="速记" data-node-context="架构组件">
+          <title>上行 static · 多态下行 dynamic · 去标签 const · 位重解释 reinterpret · 选型口诀（C 风格 (T)x 禁用） · 架构组件 · 速记</title>
+          <rect x="110" y="560" width="1150" height="58" rx="6" class="c-mask"/>
+          <rect x="110" y="560" width="1150" height="58" rx="6" class="c-external" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(116 566) scale(0.6875)">
+            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
+            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="685" y="587" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">上行 static · 多态下行 dynamic · 去标签 const · 位重解释 reinterpret</text>
+        <text data-detail="context" x="685" y="603" class="t-muted" font-size="9" text-anchor="middle">选型口诀（C 风格 (T)x 禁用）</text>
+        <text data-detail="fine" x="685" y="610" class="t-external" font-size="7" text-anchor="middle">速记</text>
         </g>
 
         <!-- Connection labels -->
         <g data-detail="context" data-edge-from="dyn" data-edge-to="rtti" data-edge-label="机制依赖" data-edge-key="0">
-          <rect x="510.8" y="71" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="535" y="81" class="t-muted" font-size="8" text-anchor="middle">机制依赖</text>
+          <rect x="660.8" y="61" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="685" y="71" class="t-muted" font-size="8" text-anchor="middle">机制依赖</text>
         </g>
 
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
         <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="具名转换（意图可读）">
-          <rect data-graph-role="structural-frame-label-mask" x="96" y="40" width="118" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="100" y="53" class="t-cloud" font-size="9" font-weight="600">具名转换（意图可读）</text>
+          <rect data-graph-role="structural-frame-label-mask" x="96" y="30" width="118" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="100" y="43" class="t-cloud" font-size="9" font-weight="600">具名转换（意图可读）</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="实测证据">
-          <rect data-graph-role="structural-frame-label-mask" x="686" y="40" width="53.199999999999996" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="690" y="53" class="t-cloud" font-size="9" font-weight="600">实测证据</text>
+          <rect data-graph-role="structural-frame-label-mask" x="986" y="30" width="53.199999999999996" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="990" y="43" class="t-cloud" font-size="9" font-weight="600">实测证据</text>
         </g>
 
         <!-- Legend -->

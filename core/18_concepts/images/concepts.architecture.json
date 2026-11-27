@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "C++20 Concepts：给模板装上约束与更好的报错",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "components": [
+    {
+      "id": "def",
+      "type": "frontend",
+      "label": "concept 定义",
+      "sublabel": "requires 表达式探测成员",
+      "tag": "编译期谓词",
+      "pos": [
+        110,
+        60
+      ],
+      "size": [
+        210,
+        62
+      ]
+    },
+    {
+      "id": "nest",
+      "type": "frontend",
+      "label": "嵌套要求",
+      "sublabel": "requires 复用其他 concept",
+      "tag": "SizedContainer",
+      "pos": [
+        110,
+        280
+      ],
+      "size": [
+        210,
+        62
+      ]
+    },
+    {
+      "id": "limit",
+      "type": "backend",
+      "label": "concept 限定模板",
+      "sublabel": "IsNumber T → concept_max",
+      "tag": "违规即编译拒绝",
+      "pos": [
+        560,
+        170
+      ],
+      "size": [
+        220,
+        62
+      ]
+    },
+    {
+      "id": "ok",
+      "type": "database",
+      "label": "算术类型",
+      "sublabel": "int/double 放行",
+      "tag": "实测 9 / 2.5",
+      "pos": [
+        940,
+        60
+      ],
+      "size": [
+        200,
+        62
+      ]
+    },
+    {
+      "id": "bad",
+      "type": "security",
+      "label": "string 违规",
+      "sublabel": "constraints not satisfied",
+      "tag": "报错直指约束",
+      "pos": [
+        940,
+        280
+      ],
+      "size": [
+        200,
+        62
+      ]
+    },
+    {
+      "id": "abbr",
+      "type": "database",
+      "label": "abbreviated 语法",
+      "sublabel": "IsNumber auto 参与重载决议",
+      "pos": [
+        940,
+        460
+      ],
+      "size": [
+        200,
+        62
+      ]
+    },
+    {
+      "id": "memo",
+      "type": "external",
+      "label": "requires 探测成员 · 嵌套复用 concept · 违规报错直指约束 · auto 可叠加 concept",
+      "sublabel": "速记",
+      "tag": "口诀",
+      "pos": [
+        110,
+        450
+      ],
+      "size": [
+        760,
+        58
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "定义层",
+      "wraps": [
+        "def",
+        "nest"
+      ],
+      "pad": 18
+    },
+    {
+      "kind": "region",
+      "label": "应用层",
+      "wraps": [
+        "limit"
+      ],
+      "pad": 18
+    },
+    {
+      "kind": "region",
+      "label": "实测",
+      "wraps": [
+        "ok",
+        "bad",
+        "abbr"
+      ],
+      "pad": 18
+    }
+  ],
+  "connections": [
+    {
+      "from": "def",
+      "to": "nest"
+    },
+    {
+      "from": "nest",
+      "to": "limit",
+      "label": "约束模板"
+    },
+    {
+      "from": "limit",
+      "to": "ok"
+    },
+    {
+      "from": "limit",
+      "to": "bad",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "报错体验对比",
+      "items": [
+        "SFINAE：no matching function（候选被悄悄剔除）",
+        "concept：constraints not satisfied + 指明哪个约束",
+        "实测文案均落盘 logs/"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "requires 表达式",
+      "items": [
+        "requires(T t) { t.size(); t.begin(); }",
+        "{ t.size() } -> convertible_to<size_t> 类型约束",
+        "requires 嵌套复用其他 concept"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "abbreviated 语法",
+      "items": [
+        "void f(auto x) 等价模板短写",
+        "IsNumber auto 参与 concept 重载决议",
+        "IsNumber auto 变量约束不满足即编译失败"
+      ]
+    }
+  ]
+}

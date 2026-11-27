@@ -1,7 +1,7 @@
 ********* Start testing of DialogsTest *********
 Config: Using QtTest library 6.12.0, Qt 6.12.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.3.34.2)), macos 27.2.0
 PASS   : DialogsTest::initTestCase()
-QWARN  : DialogsTest::find_dialog_two_paths() qt.qpa.fonts: Populating font family aliases took 55 ms. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost. 
+QWARN  : DialogsTest::find_dialog_two_paths() qt.qpa.fonts: Populating font family aliases took 59 ms. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost. 
 QWARN  : DialogsTest::find_dialog_two_paths() This plugin does not support propagateSizeHints()
 QWARN  : DialogsTest::find_dialog_two_paths() This plugin does not support propagateSizeHints()
 PASS   : DialogsTest::find_dialog_two_paths()
@@ -11,5 +11,5 @@ QWARN  : DialogsTest::modeless_keeps_parent_responsive() This plugin does not su
 QWARN  : DialogsTest::modeless_keeps_parent_responsive() This plugin does not support propagateSizeHints()
 PASS   : DialogsTest::modeless_keeps_parent_responsive()
 PASS   : DialogsTest::cleanupTestCase()
-Totals: 6 passed, 0 failed, 0 skipped, 0 blacklisted, 304ms
+Totals: 6 passed, 0 failed, 0 skipped, 0 blacklisted, 306ms
 ********* Finished testing of DialogsTest *********

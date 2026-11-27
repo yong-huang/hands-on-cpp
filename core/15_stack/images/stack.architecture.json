@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "模板实例化：代码从哪来、特化怎么替换、为什么定义必须进头文件",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "components": [
+    {
+      "id": "gen",
+      "type": "frontend",
+      "label": "主模板 Stack T",
+      "sublabel": "int/string/自定义类",
+      "tag": "实测三类型",
+      "pos": [
+        110,
+        60
+      ],
+      "size": [
+        210,
+        62
+      ]
+    },
+    {
+      "id": "spec",
+      "type": "backend",
+      "label": "全特化 Stack bool",
+      "sublabel": "uint64 位压缩",
+      "tag": "100 位 32 vs 112 字节",
+      "pos": [
+        110,
+        300
+      ],
+      "size": [
+        210,
+        62
+      ]
+    },
+    {
+      "id": "inst",
+      "type": "messagebus",
+      "label": "按需实例化",
+      "sublabel": "使用点才生成代码",
+      "tag": "实例化时需见完整定义",
+      "pos": [
+        540,
+        180
+      ],
+      "size": [
+        210,
+        62
+      ]
+    },
+    {
+      "id": "hdr",
+      "type": "database",
+      "label": "定义进头文件",
+      "sublabel": "使用方实例化成功",
+      "tag": "修复路径",
+      "pos": [
+        940,
+        60
+      ],
+      "size": [
+        210,
+        62
+      ]
+    },
+    {
+      "id": "cppn",
+      "type": "security",
+      "label": "定义留 .cpp",
+      "sublabel": "使用方只见声明",
+      "tag": "实测链接拒绝",
+      "pos": [
+        940,
+        300
+      ],
+      "size": [
+        210,
+        62
+      ]
+    },
+    {
+      "id": "memo",
+      "type": "external",
+      "label": "auto 学模板 · decltype(变量) 原样保留 · 特化整类替换 · 实例化需见完整定义",
+      "sublabel": "速记",
+      "tag": "口诀",
+      "pos": [
+        110,
+        480
+      ],
+      "size": [
+        760,
+        58
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "gen",
+      "to": "inst",
+      "label": "按类型生成"
+    },
+    {
+      "from": "spec",
+      "to": "inst",
+      "label": "特化整类替换",
+      "variant": "emphasis"
+    },
+    {
+      "from": "inst",
+      "to": "hdr",
+      "label": "定义可见"
+    },
+    {
+      "from": "inst",
+      "to": "cppn",
+      "label": "只见声明",
+      "variant": "security"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "模板世界",
+      "wraps": [
+        "gen",
+        "spec",
+        "inst"
+      ],
+      "pad": 18
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "实测对照（100 位）",
+      "items": [
+        "NaiveBoolStack：112 字节（每 bool 一字节）",
+        "Stack bool 特化：32 字节（uint64 位压缩）",
+        "3.5 倍压缩，行为与通用版一致"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "模板放 .cpp 的事故链",
+      "items": [
+        "使用方只见声明 → 编译器不实例化",
+        "链接期 Undefined symbols（实测）",
+        "修复：定义进头文件 / extern template"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "特化 vs 重载",
+      "items": [
+        "全特化：整类替换（Stack bool 独立实现）",
+        "偏特化：部分参数固定（本实验未展开）",
+        "函数模板用重载即可，类模板才谈特化"
+      ]
+    }
+  ]
+}

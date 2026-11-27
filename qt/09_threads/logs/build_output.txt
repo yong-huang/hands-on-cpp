@@ -1,32 +1,10 @@
--- The CXX compiler identification is AppleClang 21.0.0.21000401
--- Detecting CXX compiler ABI info
--- Detecting CXX compiler ABI info - done
--- Check for working CXX compiler: /usr/bin/c++ - skipped
--- Detecting CXX compile features
--- Detecting CXX compile features - done
--- Performing Test CMAKE_HAVE_LIBC_PTHREAD
--- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
--- Found Threads: TRUE
--- Performing Test HAVE_STDATOMIC
--- Performing Test HAVE_STDATOMIC - Success
--- Found WrapAtomic: TRUE
--- Found OpenGL: /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/OpenGL.framework
--- Found WrapOpenGL: TRUE
 -- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
--- Configuring done (0.8s)
+-- Configuring done (0.2s)
 -- Generating done (0.0s)
 -- Build files have been written to: /Users/hyhit/Desktop/workspace/projects/hands-on-cpp/qt/09_threads/build
 [  0%] Built target threads_demo_autogen_timestamp_deps
-[ 12%] Automatic MOC for target threads_demo
 [ 12%] Built target threads_demo_autogen
-[ 25%] Building CXX object CMakeFiles/threads_demo.dir/threads_demo_autogen/mocs_compilation.cpp.o
-[ 37%] Building CXX object CMakeFiles/threads_demo.dir/main.cpp.o
-[ 50%] Linking CXX executable threads_demo
 [ 50%] Built target threads_demo
 [ 50%] Built target test_threads_autogen_timestamp_deps
-[ 62%] Automatic MOC for target test_threads
 [ 62%] Built target test_threads_autogen
-[ 75%] Building CXX object CMakeFiles/test_threads.dir/test_threads_autogen/mocs_compilation.cpp.o
-[ 87%] Building CXX object CMakeFiles/test_threads.dir/test_threads.cpp.o
-[100%] Linking CXX executable test_threads
 [100%] Built target test_threads

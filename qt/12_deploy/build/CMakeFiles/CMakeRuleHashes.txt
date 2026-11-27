@@ -1,3 +1,0 @@
-# Hashes of file build rules.
-db66bbef5dc16781bbff2eb102d7426b CMakeFiles/NotepadPro_autogen
-04b856d12fd8e099954646999d8bd5e9 NotepadPro_autogen/timestamp

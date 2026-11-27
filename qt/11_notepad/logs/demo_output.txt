@@ -1,7 +1,7 @@
-qt.qpa.fonts: Populating font family aliases took 67 ms. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost. 
+qt.qpa.fonts: Populating font family aliases took 61 ms. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost. 
 This plugin does not support propagateSizeHints()
 dirty=1 title='● 未命名 - Notepad Pro'
 This plugin does not support propagateSizeHints()
 saved=1 dirty=0 title='demo.txt - Notepad Pro'
-after close: hidden=1 recentCount=1
+after close: hidden=1 recentCount=2
 assert: grab 560x400 saved=true good=1
