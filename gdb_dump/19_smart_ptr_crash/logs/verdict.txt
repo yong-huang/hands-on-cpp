@@ -1,0 +1,11 @@
+同一条 glibc 检测链（自顶向下）：malloc_printerr → _int_free → __GI___libc_free → abort
+C 版（项目 10）df_test.c:11  ：main 直接 free，free 之上就是业务行
+C++ 版（本案）：业务行 ← ~unique_ptr ← default_delete::operator() ← free
+C++ 特征帧识别：operator new/delete、default_delete/unique_ptr 模板帧、
+                __cxa_*（异常）、_M_invoke（std::function）、shared_ptr 控制块帧
+sized deallocation：编译器按 sizeof(Widget)=0x14 生成 operator delete(void*, size_t)
+                调用（objdump 可见 mov x1,#0x14 + bl @plt），但 libstdc++ 内部
+                是对 free 的尾调用——abort 时栈上没有它的独立帧
+case A：所有权写两遍 → 析构两遍 → operator delete 同址两遍 → glibc 拦截 abort(134)
+case B：所有权留在智能指针、裸指针逃出去 → reset 后裸指针悬垂 → 读已 munmap 的页(139)
+共同根因：所有权模型被误解——unique_ptr 独占、get() 只借不存、释放权归所有者

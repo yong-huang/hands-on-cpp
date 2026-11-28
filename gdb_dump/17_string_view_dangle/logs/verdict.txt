@@ -1,0 +1,5 @@
+string_view 只存 (ptr,len) 二元组 —— 引用语义，不持有内存、不延长生命周期
+case A/B 的悬垂根源：临时 string 析构 / erase 析构元素 → ≥128KB 缓冲 free 即 munmap → 使用视图必 SIGSEGV
+case C 对照：push_back 扩容只浅拷贝 32B 的 string 对象（ptr+size+cap），堆缓冲不动 → 不悬垂
+取证链：bt 定位使用行 → p sv 读 (ptr,len) → info proc mappings 对账 → strings 找回运行期副本
+与小 string 的分界：小分配在主堆、free 后页还映射着，tcache 复用下 UAF 时崩时不崩（项目 9）；本案走 mmap，必崩

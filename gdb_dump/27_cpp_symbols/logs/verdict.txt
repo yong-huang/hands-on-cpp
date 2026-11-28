@@ -1,0 +1,6 @@
+姿势一 demangle：mangled 名（_Z 开头）经 c++filt 翻译，与 gdb info symbol 逐字一致
+姿势二 pretty on/off：std::vector of length 3, capacity 4 = {…} vs _M_impl 裸结构
+姿势三 裸内部：_M_finish - _M_start = 3、_M_start[0] = 100——证据直接来自三指针布局
+姿势四 bt 对照：#0/#1 帧 mangled vs demangled——同一现场两种可读性，切换命令一行
+衔接项目 26：动态库导出的帧名（libc/libstdc++ 非模板函数）来自 .dynsym，strip 后仍在；
+模板实例是用户二进制的弱符号，strip 后成 ?? ()——但 mangled 名经 c++filt 仍是可读线索

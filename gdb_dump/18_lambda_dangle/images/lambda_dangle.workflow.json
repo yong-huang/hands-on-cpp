@@ -1,0 +1,181 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "lambda 捕获悬垂：闭包与被捕获者的生命周期错位",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "casea",
+      "label": "case A：闭包与堆"
+    },
+    {
+      "id": "caseb",
+      "label": "case B：空 function"
+    },
+    {
+      "id": "evi",
+      "label": "core 取证"
+    }
+  ],
+  "phases": [
+    {
+      "id": "register",
+      "label": "注册与捕获",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "fire",
+      "label": "触发与终止",
+      "fromCol": 1,
+      "toCol": 2
+    },
+    {
+      "id": "evidence",
+      "label": "取证",
+      "fromCol": 3,
+      "toCol": 3,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "reg",
+    "deletebig",
+    "invoke",
+    "segv"
+  ],
+  "nodes": [
+    {
+      "id": "reg",
+      "lane": "casea",
+      "col": 0,
+      "type": "database",
+      "label": "cb = [&node = *big]",
+      "sublabel": "big：256KB 堆对象 → mmap",
+      "tag": "lambda_dangle.cpp:39",
+      "width": 140
+    },
+    {
+      "id": "deletebig",
+      "lane": "casea",
+      "col": 1,
+      "type": "security",
+      "label": "delete big → munmap",
+      "sublabel": "页归还 OS，引用悬空",
+      "tag": "案发点",
+      "width": 137
+    },
+    {
+      "id": "invoke",
+      "lane": "casea",
+      "col": 2,
+      "type": "backend",
+      "label": "延迟调用 cb()",
+      "sublabel": "经 _M_invoke 跳板",
+      "tag": "lambda_dangle.cpp:48",
+      "width": 108
+    },
+    {
+      "id": "segv",
+      "lane": "evi",
+      "col": 3,
+      "type": "database",
+      "label": "SIGSEGV core",
+      "sublabel": "bt #0 lambda 体 → _M_invoke",
+      "tag": "exit 139",
+      "width": 140
+    },
+    {
+      "id": "emptyfn",
+      "lane": "caseb",
+      "col": 0,
+      "type": "backend",
+      "label": "空 function 调用 f()",
+      "sublabel": "case B：未赋值",
+      "tag": "lambda_dangle.cpp:61",
+      "width": 144
+    },
+    {
+      "id": "throwbfc",
+      "lane": "caseb",
+      "col": 1,
+      "type": "backend",
+      "label": "bad_function_call",
+      "sublabel": "__throw_bad_function_call",
+      "width": 120
+    },
+    {
+      "id": "abrt",
+      "lane": "evi",
+      "col": 2,
+      "type": "database",
+      "label": "SIGABRT core",
+      "sublabel": "what(): bad_function_call",
+      "tag": "exit 134",
+      "width": 124
+    }
+  ],
+  "edges": [
+    {
+      "from": "reg",
+      "to": "deletebig",
+      "label": "被捕者先死"
+    },
+    {
+      "from": "deletebig",
+      "to": "invoke",
+      "label": "闭包仍持有引用"
+    },
+    {
+      "from": "invoke",
+      "to": "segv",
+      "label": "写已 munmap 的页"
+    },
+    {
+      "from": "reg",
+      "to": "emptyfn",
+      "label": "另一形态：空"
+    },
+    {
+      "from": "emptyfn",
+      "to": "throwbfc",
+      "label": "无人捕获"
+    },
+    {
+      "from": "throwbfc",
+      "to": "abrt",
+      "label": "abort 转储"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "bt 的读法（case A：穿过 _M_invoke）",
+      "items": [
+        "#0 lambda 体（:41 写入行）→ #3 _M_invoke（类型擦除跳板）→ #5 case_ref（:48 调用行）",
+        "bt 里有 _M_invoke = 崩溃发生在经 std::function 的间接调用，不是直接调用",
+        "三方同址：闭包成员 = si_addr = p &node；info proc mappings 查无此页（munmap 已归还 OS）"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "值捕获 vs 引用捕获（取证差异）",
+      "items": [
+        "值捕获：数据在闭包对象成员里，core 里直接读内容",
+        "引用捕获：闭包成员只是一层间接——指针指向已释放的堆",
+        "取证必须捕获堆对象的引用：栈页始终映射，读垃圾指针不保证每次崩"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "case B：空 std::function 的终止链",
+      "items": [
+        "f() 直接 throw std::bad_function_call → terminate → abort → SIGABRT（exit 134）",
+        "与项目 15 同一条链：业务帧是调用行（:61），throw 点在 libstdc++ 内部"
+      ]
+    }
+  ]
+}

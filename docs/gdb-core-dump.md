@@ -1,12 +1,13 @@
-# 💥 gdb 分析 core dump 23 小项目学习清单 · Todo List
+# 💥 gdb 分析 core dump 29 小项目学习清单 · Todo List
 
-> 通过 23 个小项目拿下 core dump 调试：每个项目都**先制造真实崩溃**（程序真的 SIGSEGV/SIGABRT、真的生成 core 文件），再用 gdb 从 core 里把根因挖出来——不模拟、不看图说话
+> 通过 29 个小项目拿下 core dump 调试：每个项目都**先制造真实崩溃**（程序真的 SIGSEGV/SIGABRT、真的生成 core 文件），再用 gdb 从 core 里把根因挖出来——不模拟、不看图说话
 > 本机可跑：OrbStack + Docker Ubuntu 24.04 容器（`gdb-lab:ubuntu24` 镜像已构建：gcc 13.3.0 / gdb 15.1 / valgrind 3.22，国内源，2026-11-11 E2E 实测：崩溃 → core → gdb bt 精确定位崩溃行）；进阶 2 项目用 Lima VM（systemd-coredump 生产流）
 > 为什么不用 macOS 本机：宿主机无 gdb（仅 lldb）且 core 机制不同；容器内流程与真实 Linux 服务器完全一致，core dump 是 Linux 工作流，学就学真的
 > 知识体系型：阶段即能力等级——从「会开门」（崩出第一个 core）到「上生产」（无符号 core、自动断案流水线），终极项目为 12 案限时断案的悬案卷
+> **2026-11-28 C++ 扩充**：应"重点学 C++ 的 core dump"扩充 6 个 C++ 项目并整体重排（17-20 进阶 C++ 单线程、22 C++ 线程、27 C++ 符号工具）；原 17-22 顺移为新 21-26/28，映射见下表——旧编号的踩坑笔记/日志对应换算即可
 > 动手产物放 `gdb_dump/NN_短名/`（与 `core/` 平级的独立实验树——`core/` 是 cpp.md 的核心概念实验目录，名字与 core dump 文件撞车，gdb 线不混进去），每项目一个独立目录
 > 篇幅预算（沿用 cpp.md 拍板）：实验 README 适当超过 150 行没关系——优先保证例子与解释完整，不为凑行数删内容
-> 预计周期：7 周（每天 1-1.5 小时）
+> 预计周期：8 周（每天 1-1.5 小时）
 
 ## 🤖 AI 辅助提示词速查
 
@@ -15,21 +16,38 @@
 | **开始一个新项目** | `我要开始 gdb 断案清单项目「[名称]」（docs/gdb-core-dump.md 项目 N）。请在 gdb_dump/NN_短名/ 给我完整代码约 [行数] 行：一个必然真实崩溃的 C/C++ 程序（g++ -g -O0 -pthread 按需）+ 生成 core 的运行脚本（ulimit -c unlimited，容器内跑）+ gdb 断案步骤 README。崩溃类型：[项目信息表要点]。附三步验收命令（崩溃 exit code / core 文件存在 / gdb bt 定位输出）。只输出代码与脚本。` |
 | **排障** | `gdb_dump/NN 项目里 [现象]，报错：[粘贴]。环境：OrbStack 容器 gdb-lab:ubuntu24（Ubuntu 24.04 arm64，gcc 13.3，gdb 15.1）。请分析根因并给最小修复。` |
 | **断案模拟（本清单特色）** | `给我一个"事故现场"：只提供二进制（可 strip）和 core 文件路径，隐藏源码提示。我用 gdb 断案，输出四要素报告（崩溃函数/行号/根因/修复建议），你按法医标准逐条评分纠偏。` |
-| **面试官追问模拟** | `我完成了项目 N（gdb_dump/NN）。请扮演资深 C++ 面试官，针对「core dump 调试」连续追问 5 个递进问题（现象 → 内核/glibc 机制 → 变体陷阱），我逐个作答后给评分与纠偏。` |
+| **面试官追问模拟** | `我完成了项目 N（gdb_dump/NN）。请扮演资深 C++ 面试官，针对「core dump 调试」连续追问 5 个递进问题（现象 → 内核/glibc/运行时机制 → 变体陷阱），我逐个作答后给评分与纠偏。` |
 
 ## 📊 总进度
 
-进度：░░░░░░░░░░░░░░░░░░░░ 22/23 (96%)
+进度：░░░░░░░░░░░░░░░░░░░░ 22/29 (76%)
 
 | 阶段 | 项目数 | 已完成 |
 |:---|:---:|:---:|
-| 第一阶段：地基 —— 让程序崩出 core 并看懂它 | 3 | 3 |
-| 第二阶段：基础 C 崩溃图鉴 | 5 | 5 |
-| 第三阶段：堆内存崩溃深水区 | 4 | 4 |
-| 第四阶段：C++ 特有崩溃 | 4 | 4 |
-| 第五阶段：多线程与信号崩溃 | 3 | 3 |
-| 第六阶段：生产化实战与终极断案 | 4 | 3 |
-| **合计** | **23** | **22** |
+| 第一阶段：地基 —— 让程序崩出 core 并看懂它（1-3） | 3 | 3 |
+| 第二阶段：基础 C 崩溃图鉴（4-8） | 5 | 5 |
+| 第三阶段：堆内存崩溃深水区（9-12） | 4 | 4 |
+| 第四阶段：C++ 特有崩溃（13-20） | 8 | 4 |
+| 第五阶段：多线程与信号崩溃（21-24） | 4 | 3 |
+| 第六阶段：生产化实战（25-28） | 4 | 3 |
+| 终极：悬案卷限时断案（29） | 1 | 0 |
+| **合计** | **29** | **22** |
+
+## 🔀 2026-11-28 编号映射（旧 → 新）
+
+> 已完成项目的目录整体重排（不挖号、只整体重排），旧笔记按此表换算编号
+
+| 旧 | 新 | 项目 | 说明 |
+|:---:|:---:|:---|:---|
+| 1-16 | 1-16 | 不变 | 地基 / C 崩溃 / 堆 / C++ 基础四类 |
+| 17_mt_crash | **21**_mt_crash | 多线程崩溃定位 | 让位给 C++ 进阶四连 |
+| 18_sig_handler | **23**_sig_handler | 信号处理内崩溃 | 排在 C++ 线程案之后 |
+| 19_deadlock_abort | **24**_deadlock_abort | 死锁 abort | 同上 |
+| 20_coredumpctl | **25**_coredumpctl | systemd core 管家 | 生产化段后移 |
+| 21_no_symbols | **26**_no_symbols | 无符号断案 | C++ 符号案（27）以它为前置 |
+| 22_pipeline | **28**_pipeline | 自动断案流水线 | 依旧在悬案卷前 |
+| （新增） | **17-20 / 22 / 27** | C++ 进阶 ×6 | 见各项目节 |
+| 23（计划） | **29** | 终极悬案卷 | 案卷构成随 C++ 扩充更新 |
 
 ---
 
@@ -250,9 +268,9 @@
 
 ---
 
-## 🗂️ 第四阶段：C++ 特有崩溃（项目 13-16）
+## 🗂️ 第四阶段：C++ 特有崩溃（项目 13-20）
 
-> **目标**：C++ 的 STL、异常、虚函数在 core 里长什么样——看得懂 libstdc++ 的帧，能在异常 abort 的 core 里挖出错误消息
+> **目标**：C++ 的 STL、异常、虚函数在 core 里长什么样——看得懂 libstdc++ 的帧，能在异常 abort 的 core 里挖出错误消息。前半程（13-16）打基础：容器越界、迭代器失效、未捕获异常、vptr 破坏；后半程（17-20）进阶：引用语义悬垂、闭包生命周期、智能指针误用、noexcept 与栈展开——这四类是 C++ 代码 review 里最高频的崩溃来源
 
 ### [ ] 项目 13：vector operator[] 越界 —— release 不检查，debug 抓现行
 
@@ -322,11 +340,79 @@
 
 ---
 
-## 🗂️ 第五阶段：多线程与信号崩溃（项目 17-19）
+### [ ] 项目 17：string_view 悬垂 —— 引用语义的视图，指向已释放的堆
 
-> **目标**：多线程 core 里找到真凶线程，看懂 signal handler 帧，死锁这种"不崩的病"如何被 abort 定格成 core
+| 项目信息 | 详情 |
+|:---|:---|
+| **行数** | ~100 行（① 绑定临时 string 后继续使用 ② 绑定 vector\<string\> 元素、erase/clear 该元素后继续使用两种；对照实验：push_back 扩容搬移**不**释放 string 堆缓冲、不悬垂不崩） |
+| **核心知识点** | string_view 不持有内存（只存 ptr+len 二元组）、临时对象与容器元素的生命周期规则、"哪种容器操作真的会悬垂"（元素析构才释放数据，扩容搬移只移指针）、大 string 走 mmap 分配使悬垂"必崩"（对照项目 9 的时崩时不崩）、x/1gx 读视图二元组、strings 在 core 里找回"内容曾存在"的运行期副本 |
+| **前置** | 项目 9、13 |
+| **验收标准** | ① 两个 core 均 SIGSEGV，bt 定位到 string_view 的使用行；② `x/1gx`（或 p sv 的成员）读出视图的 (ptr, len) 二元组，ptr 经 `info proc mappings` 证明已不在任何映射区间（与项目 5 的对账手法呼应）；③ `strings -t x core` 能找到字符串内容的运行期副本（证明数据真实存在过、随后被释放——"悬垂≠没指向过"）；④ 对照实验记录：扩容搬移版不崩的原因（string 对象浅拷贝、堆缓冲不动）；口答 string_view 与 const string& 各自的悬垂场景差异（函数返回 string_view、临时绑定、容器元素析构） |
 
-### [ ] 项目 17：多线程崩溃定位 —— 崩溃的另有其人，主线程只是路过
+**🤖 开始提示词**：
+> `我要开始 gdb 断案清单项目「string_view 悬垂」（docs/gdb-core-dump.md 项目 17）。请在 gdb_dump/17_string_view_dangle/ 给我 ~100 行：①string_view 绑定函数返回的临时 string 后继续使用 ②string_view 指向 vector<string> 元素、push_back 扩容搬移后继续使用——大 string（如 256KB，走 mmap）保证悬垂必崩，各自真实 SIGSEGV 生成 core；README 教 x/1gx 读视图 (ptr,len) 二元组、info proc mappings 对账悬垂地址、strings 找回运行期副本，并对照项目 9 的 UAF 讲"C++ 引用语义类型"的悬垂规律。附验收命令。只输出代码。`
+
+**完成日期**：________
+**踩坑记录**：________
+
+---
+
+### [ ] 项目 18：lambda 捕获悬垂 —— 闭包比被捕获者活得久
+
+| 项目信息 | 详情 |
+|:---|:---|
+| **行数** | ~110 行（① 按引用捕获大对象、作用域退出后延迟调用 ② 调用空的 std::function 触发 bad_function_call 两种） |
+| **核心知识点** | [&] 全按引用的陷阱、闭包对象 vs 被捕获对象两个生命周期、std::function 的 _M_invoke 帧在 bt 里的样子、std::bad_function_call → terminate 链、回调注册/延迟执行模式（生产服务定时器、observer） |
+| **前置** | 项目 15、17 |
+| **验收标准** | ① case A 真实 SIGSEGV 生成 core：bt 从 std::function 的 _M_invoke 模板帧回溯到业务调用行，报告穿过模板帧定位悬垂引用；② core 里 print 被悬垂引用的变量（脏值或指向已释放堆），info proc mappings 对账；③ case B SIGABRT 生成 core：stderr 横幅含 bad_function_call，bt 回溯到空 function 的调用行（与项目 15 的 terminate 链对照）；④ 口答值捕获 vs 引用捕获在 core 里的取证差异（值捕获的数据在闭包对象成员里，引用捕获只有一层间接） |
+
+**🤖 开始提示词**：
+> `我要开始 gdb 断案清单项目「lambda 捕获悬垂」（docs/gdb-core-dump.md 项目 18）。请在 gdb_dump/18_lambda_dangle/ 给我 ~110 行：①lambda 按引用捕获大对象（vector，≥1MB 走 mmap），存入 std::function 后其作用域退出，延迟调用时真实 SIGSEGV 生成 core（bt 经 _M_invoke 帧）②调用空 std::function 抛 std::bad_function_call 未捕获 → terminate → SIGABRT core；README 教读闭包的取证姿势（值捕获在闭包成员、引用捕获一层间接）、bad_function_call 与项目 15 未捕获异常链的异同、生产回调注册模式的防悬垂手段。附验收命令。只输出代码。`
+
+**完成日期**：________
+**踩坑记录**：________
+
+---
+
+### [ ] 项目 19：智能指针误用 —— 所有权误解的两种死法
+
+| 项目信息 | 详情 |
+|:---|:---|
+| **行数** | ~110 行（① release() 之后又 delete 裸指针 → double delete ② get() 出的裸指针在 reset 后继续使用两种） |
+| **核心知识点** | release/get/reset 三兄弟语义、double delete 的 bt 里 operator delete 帧（对照项目 10 的 free 链）、libstdc++ 的 operator delete(void*, size_t)（sized deallocation）、控制块与引用计数、裸指针逃逸（get() 的边界） |
+| **前置** | 项目 10、16 |
+| **验收标准** | ① case A SIGABRT 生成 core：bt 显示 `abort → operator delete → 业务行` 帧链（与项目 10 的 free 链逐帧对照写进报告）；② case B SIGSEGV 生成 core：bt 定位到裸指针使用行，`x/16gx` 显示堆内容已被 tcache 元数据覆盖（呼应项目 9）；③ 报告列出 bt 里识别"C++ 崩溃"的特征帧（operator new/delete、_M_invoke、__cxa_*）；④ 口答 release 与 reset 的语义差别、为什么"release 后再 delete"是双重释放 |
+
+**🤖 开始提示词**：
+> `我要开始 gdb 断案清单项目「智能指针误用」（docs/gdb-core-dump.md 项目 19）。请在 gdb_dump/19_smart_ptr_crash/ 给我 ~110 行：①unique_ptr.release() 接管裸指针后又手动 delete，且 unique_ptr 析构再 delete 一次 → double delete 触发 glibc abort（SIGABRT core，bt 有 operator delete 帧）②shared_ptr.get() 的裸指针存下来后 reset，继续用裸指针 → 真实 SIGSEGV 生成 core（x/16gx 看 tcache 覆盖）；README 教对照项目 10 的 C 版 double free 读帧链差异、operator new/delete 特征帧识别、get() 裸指针逃逸的边界规则。附验收命令。只输出代码。`
+
+**完成日期**：________
+**踩坑记录**：________
+
+---
+
+### [ ] 项目 20：noexcept 与栈展开 —— terminate 的另外两个入口
+
+| 项目信息 | 详情 |
+|:---|:---|
+| **行数** | ~110 行（① noexcept 函数内抛异常 → terminate ② 栈展开期间析构函数再抛异常 → terminate 两种） |
+| **核心知识点** | noexcept 的运行时语义（违反不是 UB 而是直达 terminate）、栈展开（stack unwinding）两阶段协议、析构函数默认 noexcept、双重异常现场在 bt 里的形态、与项目 15 未捕获异常链的差异（本项目栈帧完整保留） |
+| **前置** | 项目 15 |
+| **验收标准** | ① 两个 SIGABRT core 的 bt 均含 terminate 链且业务帧完整（栈未展开的证据写进报告）；② case A bt 显示 noexcept 函数帧紧邻 terminate/__cxa_throw，对照项目 15"回溯到 throw 点"的读法；③ case B bt 能同时看到"最初异常的 throw 帧 + 展开途中析构函数再抛的帧"（双重异常现场）；④ 口答 noexcept 违反 vs 未捕获异常的可分辨特征（bt 帧深度与回溯起点不同） |
+
+**🤖 开始提示词**：
+> `我要开始 gdb 断案清单项目「noexcept 与栈展开」（docs/gdb-core-dump.md 项目 20）。请在 gdb_dump/20_noexcept_unwind/ 给我 ~110 行：①noexcept 函数调用会 throw 的函数 → std::terminate → SIGABRT core（bt 含 noexcept 函数帧）②栈展开期间某对象析构函数再抛异常 → terminate → SIGABRT core（bt 有双重异常现场）；README 教 noexcept 的运行时语义、两阶段栈展开协议、析构默认 noexcept、"栈未展开"在 core 里的证据（对照项目 15），以及生产上 noexcept 移动构造与 swap 的正确用法边界。附验收命令。只输出代码。`
+
+**完成日期**：________
+**踩坑记录**：________
+
+---
+
+## 🗂️ 第五阶段：多线程与信号崩溃（项目 21-24）
+
+> **目标**：多线程 core 里找到真凶线程，看懂 signal handler 帧，死锁这种"不崩的病"如何被 abort 定格成 core；C++ 线程在 C 线程手法之上另有 std::thread 自己的终止链
+
+### [ ] 项目 21：多线程崩溃定位 —— 崩溃的另有其人，主线程只是路过
 
 | 项目信息 | 详情 |
 |:---|:---|
@@ -336,52 +422,69 @@
 | **验收标准** | ① `info threads` 输出中崩溃线程带 `*` 标记，报告写明 LWP 号；② `thread apply all bt` 存档为 all_bt.txt；③ 报告指出主线程崩溃瞬间的位置（如在 pthread_join 等待）与肇事 worker 线程的崩溃行；④ 口答"core 记录的是所有线程的快照还是只记崩溃线程" |
 
 **🤖 开始提示词**：
-> `我要开始 gdb 断案清单项目「多线程崩溃定位」（docs/gdb-core-dump.md 项目 17）。请在 gdb_dump/17_mt_crash/ 给我 ~120 行：主线程派 3 个 worker，其中 2 号 worker 空指针解引用真实崩溃生成 core（其他线程停在正常工作/等待）；README 教 info threads 认崩溃线程（* 标记与 LWP）、thread apply all bt 全景快照、主线程"路过型"帧的解读。附验收命令。只输出代码。`
+> `我要开始 gdb 断案清单项目「多线程崩溃定位」（docs/gdb-core-dump.md 项目 21）。请在 gdb_dump/21_mt_crash/ 给我 ~120 行：主线程派 3 个 worker，其中 2 号 worker 空指针解引用真实崩溃生成 core（其他线程停在正常工作/等待）；README 教 info threads 认崩溃线程（* 标记与 LWP）、thread apply all bt 全景快照、主线程"路过型"帧的解读。附验收命令。只输出代码。`
 
 **完成日期**：________
 **踩坑记录**：________
 
 ---
 
-### [ ] 项目 18：信号处理函数内崩溃 —— bt 里的〈signal handler called〉
+### [ ] 项目 22：C++ 线程崩溃 —— std::thread 的终止链与 joinable 陷阱
+
+| 项目信息 | 详情 |
+|:---|:---|
+| **行数** | ~130 行（① worker 线程函数抛未捕获异常 ② std::thread 对象析构时仍 joinable 两种） |
+| **核心知识点** | 线程边界上没有隐式 catch（异常不能跨线程传播）、std::execute_native_thread_routine 启动链帧、"terminate called without an active exception"、joinable/detach/join 的 RAII 语义、shared_ptr 跨线程竞态（README 讲解：控制块竞态会崩但 core 非确定性，不产 core） |
+| **前置** | 项目 15、21 |
+| **验收标准** | ① case A SIGABRT 生成 core：bt 显示 execute_native_thread_routine 帧在 std::thread 启动链上，worker 业务帧可回溯到 throw 行；② case B SIGABRT 生成 core：stderr 横幅为 "terminate called without an active exception"，bt 出现 ~thread/terminate 帧，回溯到未 join 的业务行；③ `thread apply all bt` 对比 case A 与项目 21 的线程结构差异（terminate 链长在哪个线程）；④ 口答"为什么线程函数里抛异常不会传到主线程"与 join/detach 的正确姿势 |
+
+**🤖 开始提示词**：
+> `我要开始 gdb 断案清单项目「C++ 线程崩溃」（docs/gdb-core-dump.md 项目 22）。请在 gdb_dump/22_cpp_mt_crash/ 给我 ~130 行：①worker 线程函数抛异常无人捕获 → std::terminate → abort 真实生成 SIGABRT core（bt 经 execute_native_thread_routine）②创建 std::thread 后既不 join 也不 detach 就让其析构 → "terminate called without an active exception" SIGABRT core；README 教线程边界异常规则、两类 terminate 链在 bt 里的差异（对照项目 15/21）、shared_ptr 跨线程竞态为何非确定性不产 core、joinable 状态与 RAII 包装（jthread/scoped_thread）的防坑写法。附验收命令。只输出代码。`
+
+**完成日期**：________
+**踩坑记录**：________
+
+---
+
+### [ ] 项目 23：信号处理函数内崩溃 —— bt 里的〈signal handler called〉
 
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~100 行（handler 里调用 printf 触发异常 + handler 里解引用空指针两种） |
 | **核心知识点** | signal 帧（〈signal handler called〉标记）、async-signal-safe 函数白名单、handler 内调用 malloc/printf 的风险（重入死锁/二次崩溃）、嵌套 signal 帧 |
-| **前置** | 项目 17 |
+| **前置** | 项目 21 |
 | **验收标准** | ① 两个 core 的 bt 中均出现 `<signal handler called>` 帧；② 报告指出 handler 中违反 async-signal-safe 的具体调用（printf 等）；③ case A 能展示嵌套 signal 帧（崩溃发生在信号处理上下文内的二次 SIGSEGV）；④ 口答 sigaction 的 SA_NODEFER/SA_RESETHAND 与二次崩溃的关系 |
 
 **🤖 开始提示词**：
-> `我要开始 gdb 断案清单项目「信号处理函数内崩溃」（docs/gdb-core-dump.md 项目 18）。请在 gdb_dump/18_sig_handler/ 给我 ~100 行：①SIGUSR1 的 handler 里调用 printf/malloc 触发死锁或异常路径 ②handler 里直接空指针解引用——真实崩溃生成 core；README 教识别 <signal handler called> 帧、async-signal-safe 白名单、signal 帧在 bt 里的含义。附验收命令。只输出代码。`
+> `我要开始 gdb 断案清单项目「信号处理函数内崩溃」（docs/gdb-core-dump.md 项目 23）。请在 gdb_dump/23_sig_handler/ 给我 ~100 行：①SIGUSR1 的 handler 里调用 printf/malloc 触发死锁或异常路径 ②handler 里直接空指针解引用——真实崩溃生成 core；README 教识别 <signal handler called> 帧、async-signal-safe 白名单、signal 帧在 bt 里的含义。附验收命令。只输出代码。`
 
 **完成日期**：________
 **踩坑记录**：________
 
 ---
 
-### [ ] 项目 19：死锁触发 abort —— 给"不崩的病"拍遗照
+### [ ] 项目 24：死锁触发 abort —— 给"不崩的病"拍遗照
 
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~130 行（AB-BA 双锁死锁 + watchdog 线程 alarm 超时 abort） |
 | **核心知识点** | 死锁不产生信号、watchdog + abort() 拍照法、pthread_mutex_t.__owner 字段读锁持有者 LWP、多线程互等全景 |
-| **前置** | 项目 17 |
+| **前置** | 项目 21 |
 | **验收标准** | ① 程序死锁 5 秒后由 watchdog abort 真实生成 SIGABRT core；② `thread apply all bt` 显示两个线程分别停在 pthread_mutex_lock，报告用 `print ((pthread_mutex_t*)&mtx)->__data.__owner` 读出对方 LWP 指认互等关系；③ 报告画出两线程 AB-BA 持锁/等锁关系（ASCII）；④ 口答"死锁为什么没有 core、生产上如何自动拍照" |
 
 **🤖 开始提示词**：
-> `我要开始 gdb 断案清单项目「死锁触发 abort」（docs/gdb-core-dump.md 项目 19）。请在 gdb_dump/19_deadlock_abort/ 给我 ~130 行：两线程 AB-BA 顺序加锁死锁，watchdog 线程 5 秒超时后 abort() 真实生成 SIGABRT core；README 教 thread apply all bt 找互等线程、读 mutex.__owner 指认锁持有者 LWP、死锁"拍照"方法论。附验收命令。只输出代码。`
+> `我要开始 gdb 断案清单项目「死锁触发 abort」（docs/gdb-core-dump.md 项目 24）。请在 gdb_dump/24_deadlock_abort/ 给我 ~130 行：两线程 AB-BA 顺序加锁死锁，watchdog 线程 5 秒超时后 abort() 真实生成 SIGABRT core；README 教 thread apply all bt 找互等线程、读 mutex.__owner 指认锁持有者 LWP、死锁"拍照"方法论。附验收命令。只输出代码。`
 
 **完成日期**：________
 **踩坑记录**：________
 
 ---
 
-## 🗂️ 第六阶段：生产化实战与终极断案（项目 20-23）
+## 🗂️ 第六阶段：生产化实战（项目 25-28）
 
-> **目标**：把能力搬到生产语境——systemd 的 core 管理、无符号 core 的地址破译、自动断案流水线，最后用悬案卷验收全部能力
+> **目标**：把能力搬到生产语境——systemd 的 core 管理、无符号 core 的地址破译、C++ 符号的 demangle 与 pretty-printer、自动断案流水线
 
-### [ ] 项目 20：systemd-coredump 与 coredumpctl —— 生产服务器的 core 管家
+### [ ] 项目 25：systemd-coredump 与 coredumpctl —— 生产服务器的 core 管家
 
 | 项目信息 | 详情 |
 |:---|:---|
@@ -393,14 +496,14 @@
 | **验收标准** | ① VM（或 fallback 容器）内程序崩溃后 `coredumpctl list` 能看到记录（含 SIGSEGV 与 PID）；② `coredumpctl info` 显示完整元数据；③ `coredumpctl gdb` 打开的 core 中 bt 定位到崩溃行；④ 笔记对比"容器裸 core_pattern vs systemd-coredump"两种生产的取舍 |
 
 **🤖 开始提示词**：
-> `我要开始 gdb 断案清单项目「systemd-coredump 与 coredumpctl」（docs/gdb-core-dump.md 项目 20）。请在 gdb_dump/20_coredumpctl/ 给我 ~80 行 + 步骤脚本：Lima Ubuntu VM 内安装 systemd-coredump，让程序真实崩溃后被 systemd 接管，coredumpctl list/info/dump/gdb 全流程；若 VM 探活失败改走 privileged 容器自建管道 handler 路线。README 记录两种路线步骤与取舍。附验收命令。只输出代码与脚本。`
+> `我要开始 gdb 断案清单项目「systemd-coredump 与 coredumpctl」（docs/gdb-core-dump.md 项目 25）。请在 gdb_dump/25_coredumpctl/ 给我 ~80 行 + 步骤脚本：Lima Ubuntu VM 内安装 systemd-coredump，让程序真实崩溃后被 systemd 接管，coredumpctl list/info/dump/gdb 全流程；若 VM 探活失败改走 privileged 容器自建管道 handler 路线。README 记录两种路线步骤与取舍。附验收命令。只输出代码与脚本。`
 
 **完成日期**：________
 **踩坑记录**：________
 
 ---
 
-### [ ] 项目 21：无符号 core 断案 —— 生产上只有地址没有名字
+### [ ] 项目 26：无符号 core 断案 —— 生产上只有地址没有名字
 
 | 项目信息 | 详情 |
 |:---|:---|
@@ -410,14 +513,31 @@
 | **验收标准** | ① `strip` 后的崩溃程序生成的 core，bt 全部显示为地址/`??`；② 用保留的符号文件 `addr2line -e` 把崩溃 PC 翻译回源码行，结果与带符号版 bt 的行号一致（两者输出并列写进报告）；③ 走通 `objcopy --only-keep-debug` → `strip` → `add-symbol-file` 三步，gdb 恢复出完整符号 bt；④ 口答生产上"符号文件该不该跟着二进制部署" |
 
 **🤖 开始提示词**：
-> `我要开始 gdb 断案清单项目「无符号 core 断案」（docs/gdb-core-dump.md 项目 21）。请在 gdb_dump/21_no_symbols/ 给我 ~100 行 + 脚本：崩溃程序做 objcopy --only-keep-debug 分离符号后 strip，运行真实生成 core；README 演示三种破译：addr2line 直译 PC、gdb add-symbol-file 恢复符号、build-id 自动查找。附"无符号 vs 恢复符号"对照验收命令。只输出代码与脚本。`
+> `我要开始 gdb 断案清单项目「无符号 core 断案」（docs/gdb-core-dump.md 项目 26）。请在 gdb_dump/26_no_symbols/ 给我 ~100 行 + 脚本：崩溃程序做 objcopy --only-keep-debug 分离符号后 strip，运行真实生成 core；README 演示三种破译：addr2line 直译 PC、gdb add-symbol-file 恢复符号、build-id 自动查找。附"无符号 vs 恢复符号"对照验收命令。只输出代码与脚本。`
 
 **完成日期**：________
 **踩坑记录**：________
 
 ---
 
-### [x] ⛓️ 项目 22：自动断案流水线 —— 一条命令批量出事故报告
+### [ ] 项目 27：C++ 符号断案 —— demangle 与 pretty-printer
+
+| 项目信息 | 详情 |
+|:---|:---|
+| **行数** | ~110 行（崩溃程序含 STL 容器与模板调用 + demangle/pretty-printer 对照脚本） |
+| **核心知识点** | Itanium ABI name mangling、c++filt 命令行反修饰、gdb 的 set print demangle off/on、libstdc++ pretty-printers（print vector/string/map 的工程化输出）、info/disable pretty-printer、绕开 pretty-printer 直接读容器内部字段（_M_impl._M_start/_M_finish）、mangled 帧的 bt 读法 |
+| **前置** | 项目 26 |
+| **验收标准** | ① 崩溃生成 core，bt 含至少一个模板化 C++ 符号帧（vector/string 的 mangled 名）；② `c++filt` 翻译 mangled 名的结果与 gdb 默认 demangle 输出一致（两者并列写进报告）；③ `set print demangle off/on` 与 pretty-printer on/off 四种组合下 `print vec` 的输出对照齐全；④ `disable pretty-printer` 后手动按内部字段（`p vec._M_impl._M_start[0]` 等）读出容器元素，与 pretty 输出一致，报告说明何时需要"看裸内部" |
+
+**🤖 开始提示词**：
+> `我要开始 gdb 断案清单项目「C++ 符号断案」（docs/gdb-core-dump.md 项目 27）。请在 gdb_dump/27_cpp_symbols/ 给我 ~110 行：崩溃程序含 vector<int>/vector<string>/模板函数调用，真实崩溃生成 core，bt 里有 mangled C++ 符号帧；README/脚本演示 c++filt 翻译、gdb set print demangle off/on、pretty-printer on/off 对照（std::vector of length 3… vs _M_impl 裸内部）、disable pretty-printer 后手动读内部字段四种姿势，并说明与项目 26 无符号破译的关系（mangled 名也是线索）。附验收命令。只输出代码与脚本。`
+
+**完成日期**：________
+**踩坑记录**：________
+
+---
+
+### [x] ⛓️ 项目 28：自动断案流水线 —— 一条命令批量出事故报告
 
 | 项目信息 | 详情 |
 |:---|:---|
@@ -427,25 +547,26 @@
 | **验收标准** | ① `bash collect.sh crashes/` 一条命令对 ≥5 个不同崩溃程序生成 5 份 markdown 报告；② 每份报告自动包含：信号类型、#0/#1 帧、崩溃源码行、关键局部变量值——缺一项算失败（用 grep 断言校验）；③ 报告明确输出"core 缺失"程序的特殊标记（模拟 OOM 情形可复用项目 12） |
 
 **🤖 开始提示词**：
-> `我要开始 gdb 断案清单项目「自动断案流水线」（docs/gdb-core-dump.md 项目 22）。请在 gdb_dump/22_pipeline/ 给我 ~150 行 collect.sh：遍历 crashes/ 下 ≥5 个崩溃程序（含 1 个不产 core 的特殊情形），统一 ulimit -c unlimited 运行收核、gdb -batch 提取信号/帧/locals、生成规范化 markdown 报告到 reports/，报告缺项时脚本自身报错。附验收命令（含 grep 断言）。只输出代码与脚本。`
+> `我要开始 gdb 断案清单项目「自动断案流水线」（docs/gdb-core-dump.md 项目 28）。请在 gdb_dump/28_pipeline/ 给我 ~150 行 collect.sh：遍历 crashes/ 下 ≥5 个崩溃程序（含 1 个不产 core 的特殊情形），统一 ulimit -c unlimited 运行收核、gdb -batch 提取信号/帧/locals、生成规范化 markdown 报告到 reports/，报告缺项时脚本自身报错。附验收命令（含 grep 断言）。只输出代码与脚本。`
 
 **完成日期**：________
 **踩坑记录**：________
 
 ---
 
-### [ ] 🏁 项目 23：终极悬案卷 —— 12 案限时断案
+### [ ] 🏁 项目 29：终极悬案卷 —— 12 案限时断案
 
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | 悬案现场 12 个（每个 ~80-120 行，由提示词分批生成后**遮蔽源码**只留二进制+core） |
-| **核心知识点** | 全清单崩溃类型综合（含 2 个无符号案）、限时断案法、四要素事故报告（函数/行号/根因/修复建议） |
-| **前置** | 项目 4-22 全部 |
+| **核心知识点** | 全清单崩溃类型综合（C 3 案 + C++ 9 案，其中 2 个无符号案）、限时断案法、四要素事故报告（函数/行号/根因/修复建议） |
+| **案卷构成** | ① NULL 偏移（C）② 栈溢出（C）③ 堆溢出坏元数据（C）④ string_view 悬垂 ⑤ lambda 悬垂捕获 ⑥ 智能指针 double delete ⑦ noexcept 违反 ⑧ 迭代器失效 ⑨ 未捕获异常 ⑩ vptr 破坏 ⑪ C++ 线程未捕获异常 ⑫ 死锁 abort——⑥⑨ 做无符号案 |
+| **前置** | 项目 4-28 全部 |
 | **⚠️ 风险** | 出题质量决定训练效果——生成悬案后先自查"core 能否唯一指认根因"，歧义案作废重出 |
 | **验收标准** | ① 12 案中 ≥10 份报告四要素齐全且定位行号正确（对照生成时的答案卷核分）；② 每案限时 ≤25 分钟，超时即停笔按当前报告计分；③ 含 2 个无符号案必须用 addr2line/add-symbol-file 破译；④ 错判的案子逐个复盘：错在哪个证据、正确证据链是什么 |
 
 **🤖 开始提示词**：
-> `我要开始 gdb 断案清单项目「终极悬案卷」（docs/gdb-core-dump.md 项目 23）。请分批给我 12 个"事故现场"程序（覆盖：空指针/NULL偏移/野指针/栈溢出/越界/堆溢出/UAF/double free/迭代器失效/未捕获异常/多线程崩溃/死锁abort，其中 2 个做符号分离），每个真实崩溃生成 core，并附"答案卷"（正确函数/行号/根因/修复建议）。生成后遮蔽源码只留二进制+core 供我断案。第一批先出 4 案。只输出代码与答案卷。`
+> `我要开始 gdb 断案清单项目「终极悬案卷」（docs/gdb-core-dump.md 项目 29）。请分批给我 12 个"事故现场"程序（构成：NULL偏移/栈溢出/堆溢出 3 个 C 案 + string_view悬垂/lambda悬垂/智能指针double delete/noexcept违反/迭代器失效/未捕获异常/vptr破坏/C++线程未捕获异常/死锁abort 9 个 C++ 案，其中智能指针与未捕获异常 2 案做符号分离），每个真实崩溃生成 core，并附"答案卷"（正确函数/行号/根因/修复建议）。生成后遮蔽源码只留二进制+core 供我断案。第一批先出 4 案。只输出代码与答案卷。`
 
 **完成日期**：________
 **踩坑记录**：________
@@ -459,19 +580,22 @@
 | **第 1 周** | 项目 1-3（地基：机制 + gdb 命令体系） | 3 |
 | **第 2 周** | 项目 4-8（基础 C 崩溃图鉴） | 5 |
 | **第 3 周** | 项目 9-12（堆内存深水区） | 4 |
-| **第 4 周** | 项目 13-16（C++ 特有崩溃） | 4 |
-| **第 5 周** | 项目 17-19（多线程与信号） | 3 |
-| **第 6 周** | 项目 20-22（coredumpctl / 无符号 / 流水线） | 3 |
-| **第 7 周** | 项目 23（🏁 终极悬案卷 12 案限时断案） | 1 |
+| **第 4 周** | 项目 13-16（C++ 特有崩溃·基础） | 4 |
+| **第 5 周** | 项目 17-20（C++ 特有崩溃·进阶：悬垂/闭包/智能指针/noexcept） | 4 |
+| **第 6 周** | 项目 21-24（多线程与信号：C 手法 + C++ 终止链 + 死锁拍照） | 4 |
+| **第 7 周** | 项目 25-28（coredumpctl / 无符号 / C++ 符号 / 流水线） | 4 |
+| **第 8 周** | 项目 29（🏁 终极悬案卷 12 案限时断案） | 1 |
 
 ## 🏆 里程碑
 
 - [ ] **完成项目 1-3** → 会开门：能让程序崩出 core，并用 gdb 第一眼看清崩溃现场
 - [ ] **完成项目 4-8** → 基础法医：指针类 C 崩溃一眼定性，故障地址特征脱口而出
 - [ ] **完成项目 9-12** → 堆内存法医：崩溃点≠案发现场也能回溯真凶，懂 OOM 与 core 缺失判别
-- [ ] **完成项目 13-16** → C++ 法医：STL/异常/vptr 类 core 不再懵，能穿过 libstdc++ 帧定位业务锅
-- [ ] **完成项目 17-19** → 并发法医：多线程 core 找到真凶线程，死锁也能拍照存证
-- [ ] **完成项目 20-23** → 能上生产：无符号 core 破译、coredumpctl 管家、自动断案流水线，悬案卷 ≥10/12 通关
+- [ ] **完成项目 13-16** → C++ 法医（基础）：STL/异常/vptr 类 core 不再懵，能穿过 libstdc++ 帧定位业务锅
+- [ ] **完成项目 17-20** → C++ 法医（进阶）：string_view/闭包/智能指针/noexcept 四类悬垂与终止链一眼定性，看得懂 C++ 生命周期 bug 的 core 形态
+- [ ] **完成项目 21-24** → 并发法医：多线程 core 找到真凶线程，C++ 线程终止链与死锁拍照都拿手
+- [ ] **完成项目 25-28** → 能上生产：无符号 core 破译、C++ demangle/pretty-printer、coredumpctl 管家、自动断案流水线
+- [ ] **完成项目 29** → 悬案卷 ≥10/12 通关：限时断案，四要素报告全对
 
 ## 📝 每日日志
 
@@ -501,7 +625,7 @@ ulimit -c unlimited && ./app; echo "exit: $?"          # 期待 139(SIGSEGV)/134
 ls -la core*                                            # core 文件在
 gdb -q -batch -ex bt ./app ./core                       # 定位崩溃行
 
-# 4. 需安装（进阶项目 20，开工前先探活）
+# 4. 需安装（进阶项目 25，开工前先探活）
 limactl create --name=gdb-vm template:ubuntu && limactl start gdb-vm
 #   fallback（VM 失败时）：privileged 容器自建 core_pattern 管道 handler，
 #   探活命令：docker run --rm --privileged gdb-lab:ubuntu24 \
@@ -518,18 +642,19 @@ limactl create --name=gdb-vm template:ubuntu && limactl start gdb-vm
 
 | 已有清单 | 关系 |
 |:---|:---|
-| docs/cpp.md（C++ 语言特性 27 项目） | 互补：cpp.md 教"怎么写对"（clang++/ASan，macOS 本机）；本清单教"写错了怎么查"（g++/gdb，Linux 容器）。实验目录 `gdb_dump/`（与 `core/` 平级）独立编号，不占用 cpp.md 的 `core/NN` 扁平编号。ASan/valgrind 在 cpp.md 是"预防"，在本清单是"对照印证" |
+| docs/cpp.md（C++ 语言特性 27 项目） | 互补：cpp.md 教"怎么写对"（clang++/ASan，macOS 本机）；本清单教"写错了怎么查"（g++/gdb，Linux 容器）。实验目录 `gdb_dump/`（与 `core/` 平级）独立编号，不占用 cpp.md 的 `core/NN` 扁平编号。ASan/valgrind 在 cpp.md 是"预防"，在本清单是"对照印证"。cpp.md 的 17-22 号（SFINAE/Concepts 等）与本清单编号无关，两套编号互不相扰 |
 | docs/qt.md、docs/vtk.md | 无重叠，不涉及 |
 
 ## 📚 能力覆盖速查表（实测结论）
 
 | 能力 | 计划 | 实测结论 |
 |:---|:---|:---|
-| 容器内 core dump（ulimit + core_pattern=core） | 项目 1-19 | ✅ 2026-11-11 E2E：SIGSEGV → core 413KB → gdb bt 精确定位 crash.c:5 |
+| 容器内 core dump（ulimit + core_pattern=core） | 项目 1-24 | ✅ 2026-11-11 E2E：SIGSEGV → core 413KB → gdb bt 精确定位 crash.c:5 |
 | 容器内源码级 gdb（-g -O0） | 全部项目 | ✅ 行号/变量值/参数全部可见（gdb 15.1） |
-| SIGABRT 产 core（glibc abort 链） | 项目 10/11/15/19 | ✅ 同机制（abort→core），项目内再逐个验证 |
+| SIGABRT 产 core（glibc abort 链） | 项目 10/11/15/19/20/22/24/29 | ✅ 同机制（abort→core），项目内再逐个验证 |
+| C++ 运行时链（__cxa_* / operator delete / _M_invoke） | 项目 15/18/19/20/22/27/29 | 项目内验证（__cxa_throw 链已在 15 实测） |
 | macOS 宿主机 gdb | — | ❌ 无 gdb（仅 lldb-2103），故全清单走 Linux 容器 |
 | docker build（buildkit）网络 | 镜像维护 | ❌ OrbStack 下 buildkit 构建卡死（普通容器网络正常）→ 改用 run+commit，镜像已按此法建成 |
 | arm64 apt 直连 ports.ubuntu.com | 镜像构建 | ⚠️ 时通时断 → 镜像已内置清华 ubuntu-ports + ForceIPv4，apt update/install 全程顺畅 |
-| systemd-coredump / coredumpctl | 项目 20 | ⚠️ 待验证（Lima VM 开工探活）；fallback：privileged 容器自建管道 handler |
+| systemd-coredump / coredumpctl | 项目 25 | ⚠️ 待验证（Lima VM 开工探活）；fallback：privileged 容器自建管道 handler |
 | valgrind / strace 辅助印证 | 项目 9/11 | ✅ 镜像内已装（valgrind-3.22），可用 |

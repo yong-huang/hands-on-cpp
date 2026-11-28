@@ -1,0 +1,5 @@
+noexcept_unwind.cpp: In destructor 'Guard::~Guard()':
+noexcept_unwind.cpp:49:9: warning: 'throw' will always call 'terminate' [-Wterminate]
+   49 |         throw std::runtime_error("second boom during unwinding");  /* ← 展开途中再抛 */
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+noexcept_unwind.cpp:49:9: note: in C++11 destructors default to 'noexcept'

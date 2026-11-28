@@ -1,0 +1,177 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "string_view 悬垂：二元组的命运与四步取证",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "app",
+      "label": "业务代码"
+    },
+    {
+      "id": "heap",
+      "label": "string 与堆"
+    },
+    {
+      "id": "evi",
+      "label": "取证"
+    }
+  ],
+  "phases": [
+    {
+      "id": "bind",
+      "label": "绑定",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "fork",
+      "label": "两条岔路",
+      "fromCol": 1,
+      "toCol": 2
+    },
+    {
+      "id": "evidence",
+      "label": "崩溃与取证",
+      "fromCol": 3,
+      "toCol": 4,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "bind",
+    "mmapbuf",
+    "destroy",
+    "use",
+    "reconcile",
+    "bequest"
+  ],
+  "nodes": [
+    {
+      "id": "bind",
+      "lane": "app",
+      "col": 0,
+      "type": "security",
+      "label": "sv = MakeBigString()",
+      "sublabel": "只存 (ptr,len)，不持有内存",
+      "tag": "case A/B 同一起点",
+      "width": 132
+    },
+    {
+      "id": "mmapbuf",
+      "lane": "heap",
+      "col": 1,
+      "type": "database",
+      "label": "256KB mmap 堆块",
+      "sublabel": "≥128KB → 独立映射",
+      "tag": "free 即 munmap",
+      "width": 128
+    },
+    {
+      "id": "destroy",
+      "lane": "heap",
+      "col": 2,
+      "type": "backend",
+      "label": "析构事件",
+      "sublabel": "临时出语句 / erase 元素",
+      "tag": "free + munmap",
+      "width": 128
+    },
+    {
+      "id": "grow",
+      "lane": "app",
+      "col": 2,
+      "type": "security",
+      "label": "扩容搬移（对照）",
+      "sublabel": "只浅拷贝 string 对象",
+      "tag": "缓冲不动、不崩",
+      "width": 128
+    },
+    {
+      "id": "use",
+      "lane": "app",
+      "col": 3,
+      "type": "security",
+      "label": "sv[0] 使用行",
+      "sublabel": "解引用悬垂 ptr",
+      "tag": "SIGSEGV → core",
+      "width": 116
+    },
+    {
+      "id": "reconcile",
+      "lane": "evi",
+      "col": 3,
+      "type": "external",
+      "label": "mappings 对账",
+      "sublabel": "ptr 不在任何映射区间",
+      "tag": "手法同项目 5",
+      "width": 136
+    },
+    {
+      "id": "bequest",
+      "lane": "evi",
+      "col": 4,
+      "type": "external",
+      "label": "strings 找回运行期副本",
+      "sublabel": "悬垂 ≠ 没指向过",
+      "tag": "运行期堆副本",
+      "width": 148
+    }
+  ],
+  "edges": [
+    {
+      "from": "bind",
+      "to": "mmapbuf",
+      "label": "内容在堆"
+    },
+    {
+      "from": "mmapbuf",
+      "to": "destroy",
+      "label": "case A/B"
+    },
+    {
+      "from": "mmapbuf",
+      "to": "grow",
+      "label": "case C：push_back 扩容"
+    },
+    {
+      "from": "destroy",
+      "to": "use",
+      "label": "(ptr,len) 原样保留"
+    },
+    {
+      "from": "use",
+      "to": "reconcile",
+      "label": "bt 定位、读二元组"
+    },
+    {
+      "from": "reconcile",
+      "to": "bequest",
+      "label": "整页拓印留残迹",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "bt #0 为什么直接是使用行",
+      "items": [
+        "operator[] 返回 const char&，解引用 ldrb 落在调用方",
+        "p sv 报 Cannot access memory——一碰 _M_str 就悬",
+        "p/x (void*)sv._M_str + p/d sv._M_len 读出二元组"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "必崩 vs 时崩时不崩（对照项目 9）",
+      "items": [
+        "≥128KB 走 mmap：free 即 munmap，再访问必 SIGSEGV",
+        "小 string 进 tcache：页还映射，时崩时不崩（项目 9）",
+        "strings 命中来自造串的 <128KB 中间块，悬垂 ≠ 没指向过"
+      ]
+    }
+  ]
+}

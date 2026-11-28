@@ -1,0 +1,177 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "C++ 符号断案：demangle 与 pretty-printer 四种姿势",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "laneBuild",
+      "label": "构建与崩溃"
+    },
+    {
+      "id": "laneName",
+      "label": "名字破译"
+    },
+    {
+      "id": "laneCont",
+      "label": "容器破译"
+    }
+  ],
+  "phases": [
+    {
+      "id": "build",
+      "label": "符号诞生",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "boom",
+      "label": "崩溃取证",
+      "fromCol": 1,
+      "toCol": 1
+    },
+    {
+      "id": "decode",
+      "label": "四种姿势",
+      "fromCol": 2,
+      "toCol": 4,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "core",
+    "btmangled",
+    "cxxfilt",
+    "readablename"
+  ],
+  "nodes": [
+    {
+      "id": "gxx",
+      "lane": "laneBuild",
+      "col": 0,
+      "type": "backend",
+      "label": "g++ -g -O0",
+      "sublabel": "重载与模板 → 唯一名",
+      "tag": "Itanium ABI mangling",
+      "width": 132
+    },
+    {
+      "id": "core",
+      "lane": "laneBuild",
+      "col": 1,
+      "type": "database",
+      "label": "SIGSEGV core",
+      "sublabel": "审计路径踩空指针",
+      "tag": "exit 139 · core 落盘",
+      "width": 132
+    },
+    {
+      "id": "btmangled",
+      "lane": "laneName",
+      "col": 2,
+      "type": "backend",
+      "label": "bt demangle off",
+      "sublabel": "_Z11audit_batchIiE…",
+      "tag": "姿势四 · mangled 帧",
+      "width": 136
+    },
+    {
+      "id": "cxxfilt",
+      "lane": "laneName",
+      "col": 3,
+      "type": "backend",
+      "label": "c++filt 翻译",
+      "sublabel": "audit_batch<int>(…)",
+      "tag": "姿势一 · 对账一致",
+      "width": 136
+    },
+    {
+      "id": "readablename",
+      "lane": "laneName",
+      "col": 4,
+      "type": "external",
+      "label": "签名一致",
+      "sublabel": "两路 demangler 一致",
+      "tag": "对账通过",
+      "width": 132
+    },
+    {
+      "id": "pretty",
+      "lane": "laneCont",
+      "col": 2,
+      "type": "frontend",
+      "label": "pretty-printer 开",
+      "sublabel": "length 3 · capacity 4",
+      "tag": "姿势二 · libstdc++-v6",
+      "width": 136
+    },
+    {
+      "id": "raw",
+      "lane": "laneCont",
+      "col": 3,
+      "type": "frontend",
+      "label": "pretty-printer 关",
+      "sublabel": "_M_impl 三指针裸结构",
+      "tag": "姿势三 · 手动对账",
+      "width": 132
+    }
+  ],
+  "edges": [
+    {
+      "from": "gxx",
+      "to": "core",
+      "label": "审计路径案发"
+    },
+    {
+      "from": "core",
+      "to": "btmangled",
+      "label": "bt 定格帧名"
+    },
+    {
+      "from": "core",
+      "to": "pretty",
+      "label": "print snapshot",
+      "role": "branch"
+    },
+    {
+      "from": "btmangled",
+      "to": "cxxfilt",
+      "label": "mangled 名"
+    },
+    {
+      "from": "cxxfilt",
+      "to": "readablename",
+      "label": "逐字一致",
+      "variant": "emphasis"
+    },
+    {
+      "from": "pretty",
+      "to": "raw",
+      "label": "disable 后再看",
+      "role": "branch"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "姿势一·名字对账",
+      "items": [
+        "set print demangle off 拿 mangled 名（_Z 前缀）",
+        "c++filt 与 gdb info symbol 逐字一致",
+        "nm 附证：_ZNSt6vectorIiSaIiEE9push_backERKi"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "姿势二·三·容器对账",
+      "items": [
+        "pretty 开：length 3, capacity 4 = {100, 200, 300}",
+        "pretty 关（disable .*libstdc）：_M_impl 裸结构",
+        "_M_finish - _M_start = 3、_M_start[0] = 100 对账"
+      ]
+    }
+  ]
+}

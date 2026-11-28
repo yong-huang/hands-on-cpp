@@ -1,0 +1,6 @@
+case A：引用捕获堆对象 → delete 即 munmap → 延迟调用写悬垂页 → SIGSEGV（139）
+  bt 读法：#0 lambda 体（写入行）→ __invoke×2 → #3 _M_invoke（std::function 跳板）→ function::operator() → case_ref
+  三方对账：闭包成员 = si_addr = p &node 同一地址；mappings 查无此页（munmap 已归还 OS）
+case B：空 std::function 调用 → __throw_bad_function_call → terminate → abort → SIGABRT（134）
+  与项目 15 同一条终止链；差异：throw 点在 libstdc++ 内部，业务帧是『调用行』而非『throw 行』
+取证差异：值捕获的数据在闭包对象成员里（core 里直接读内容）；引用捕获只有一层间接（闭包成员=指针）

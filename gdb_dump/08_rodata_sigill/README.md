@@ -171,7 +171,7 @@ Quick Start 的 verdict 表就是现场分诊手册：先看退出码（139/132/
 - **现象：改字符串字面量，本地崩、同事机器不崩（或反之）**。字面量进 .rodata 是 ABI（应用二进制接口，编译器之间约定的二进制布局与调用规范）约定，但某些嵌入式/老工具链放 .data（可写）。
   解法：`readelf -SW` 查自家二进制的段归属。写法上根治——`char s[] = "..."` 是数组拷贝（在栈上，可写），`char *s = "..."` 才是指向只读字面量，两者语义天差地别。
 - **现象：`info symbol` 对 crash 地址说 `No symbol matches`，分析卡住**。无符号不等于无信息。
-  解法：减去加载基址后与 `readelf -SW` 的段表对账（本实验案 R 的做法）；对库地址则查 libc 的符号表范围——项目 21 专攻无符号破译。
+  解法：减去加载基址后与 `readelf -SW` 的段表对账（本实验案 R 的做法）；对库地址则查 libc 的符号表范围——项目 26 专攻无符号破译。
 - **现象：跳进未映射地址得到 SIGSEGV 而不是 SIGILL**（与案 I 区分：案 I 的匿名页已映射可执行，只是内容译不出来）。地址未映射时 CPU 取指就缺页（SIGSEGV），轮不到译码；若地址还不对齐则直接 SIGBUS。
   解法：三种都是野跳，定性时 `x/i $pc` 与 `p $_siginfo.si_code` 区分——SIGILL 的 pc 处有非法指令编码，SIGSEGV 的 pc 处没有页，SIGBUS 看 si_code=BUS_ADRALN（bus address alignment，总线对齐错误的专用值 1）。
 

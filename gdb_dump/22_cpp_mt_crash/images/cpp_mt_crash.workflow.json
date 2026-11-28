@@ -1,0 +1,159 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "C++ 线程崩溃：两个 terminate 入口与认链断案",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "laneA",
+      "label": "case A · 异常边界（肇事线程）"
+    },
+    {
+      "id": "laneB",
+      "label": "case B · joinable 析构（主线程）"
+    },
+    {
+      "id": "laneV",
+      "label": "SIGABRT 断案"
+    }
+  ],
+  "phases": [
+    {
+      "id": "trigger",
+      "label": "触发",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "abort",
+      "label": "处决",
+      "fromCol": 2,
+      "toCol": 2
+    },
+    {
+      "id": "forensics",
+      "label": "取证对照",
+      "fromCol": 3,
+      "toCol": 4,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "throw41",
+    "termA",
+    "core",
+    "allbt",
+    "verdict"
+  ],
+  "nodes": [
+    {
+      "id": "throw41",
+      "lane": "laneA",
+      "col": 0,
+      "type": "security",
+      "label": "boom_worker throw",
+      "sublabel": "无人 catch（:41）",
+      "tag": "case A",
+      "width": 128
+    },
+    {
+      "id": "termA",
+      "lane": "laneA",
+      "col": 1,
+      "type": "backend",
+      "label": "线程边界 terminate",
+      "sublabel": "__cxa_throw 调出 · 栈未展开",
+      "width": 124
+    },
+    {
+      "id": "dtor",
+      "lane": "laneB",
+      "col": 1,
+      "type": "security",
+      "label": "~thread() 析构",
+      "sublabel": "joinable → terminate (:173)",
+      "tag": "case B",
+      "width": 124
+    },
+    {
+      "id": "core",
+      "lane": "laneV",
+      "col": 2,
+      "type": "database",
+      "label": "SIGABRT core",
+      "sublabel": "全线程快照",
+      "tag": "exit 134",
+      "width": 112
+    },
+    {
+      "id": "allbt",
+      "lane": "laneV",
+      "col": 3,
+      "type": "backend",
+      "label": "thread apply all bt",
+      "sublabel": "认 terminate 链在哪条线程",
+      "width": 128
+    },
+    {
+      "id": "verdict",
+      "lane": "laneV",
+      "col": 4,
+      "type": "external",
+      "label": "读链定案",
+      "sublabel": "跳投递帧 → 案发行在链中部",
+      "tag": "认 LWP",
+      "width": 120
+    }
+  ],
+  "edges": [
+    {
+      "from": "throw41",
+      "to": "termA",
+      "label": "异常无人接住"
+    },
+    {
+      "from": "termA",
+      "to": "core",
+      "label": "abort 转储"
+    },
+    {
+      "from": "dtor",
+      "to": "core",
+      "label": "析构处决"
+    },
+    {
+      "from": "core",
+      "to": "allbt",
+      "label": "认链"
+    },
+    {
+      "from": "allbt",
+      "to": "verdict",
+      "label": "读链找案发行",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "bt 怎么读（SIGABRT 与 SIGSEGV 不同）",
+      "items": [
+        "#0-#3 是投递帧（pthread_kill/raise/abort），先跳过",
+        "案发行在链中部：case A 的 throw 行 :41、case B 的析构行 :81",
+        "#9-#16 启动链（_M_run → 入口 → start_thread）= std::thread 身份证明"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "两条 stderr 横幅 = A/B 第一指纹",
+      "items": [
+        "case A：terminate called after throwing…（异常在飞，带类型名与 what()）",
+        "case B：terminate called without an active exception（析构主动处决，无异常在飞）",
+        "* 标记 = terminate 链所在线程：A 在肇事 worker，B 在主线程（认 LWP 号）"
+      ]
+    }
+  ]
+}

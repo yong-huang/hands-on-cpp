@@ -1,0 +1,8 @@
+Dump of assembler code for function cleanup():
+   0x0000000000000d6c <+0>:	stp	x29, x30, [sp, #-16]!
+   0x0000000000000d70 <+4>:	mov	x29, sp
+   0x0000000000000d74 <+8>:	bl	0xd18 <helper_that_throws()>
+   0x0000000000000d78 <+12>:	nop
+   0x0000000000000d7c <+16>:	ldp	x29, x30, [sp], #16
+   0x0000000000000d80 <+20>:	ret
+End of assembler dump.

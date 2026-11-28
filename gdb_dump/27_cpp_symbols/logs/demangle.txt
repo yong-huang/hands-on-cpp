@@ -1,0 +1,15 @@
+== mangled 名（set print demangle off 的 bt #0 帧） ==
+_Z11audit_batchIiEiPKcRKSt6vectorIT_SaIS3_EEPKi
+
+== c++filt 翻译 ==
+int audit_batch<int>(char const*, std::vector<int, std::allocator<int> > const&, int const*)
+
+== gdb info symbol 同一地址（gdb 侧 demangle 通路） ==
+int audit_batch<int>(char const*, std::vector<int, std::allocator<int> > const&, int const*) + 184 in section .text of /work/build/cpp_symbols
+
+== gdb 默认 demangle 的同一帧（bt_demangled.txt 摘录） ==
+#0  0x0000aaaaaf0221e4 in audit_batch<int> (label=0xaaaaaf024af8 "numbers", batch=std::vector of length 3, capacity 4 = {...}, threshold=0x0) at cpp_symbols.cpp:40
+
+== 附：nm 符号表里的 vector<int>::push_back(const int&) 实例 ==
+_ZNSt6vectorIiSaIiEE9push_backERKi
+std::vector<int, std::allocator<int> >::push_back(int const&)

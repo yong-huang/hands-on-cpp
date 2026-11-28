@@ -166,7 +166,7 @@ file(1) 能读出进程身份（execfn、uid）但不显示信号名——信号
 - **现象：设了管道模式后 core 无声无息地没了**。handler 路径不存在、脚本崩溃、或被内核拒绝，进程照死、core 照没。解法：第一线索在 `dmesg`——拒绝日志、handler 报错都在那里。
 - **现象：file 显示 core 是 "core file" 但看不出被什么信号杀死**。file 5.45 不解析 NT_SIGINFO。解法：`readelf -n` 看笔记列表，或 `gdb -batch -ex 'print $_siginfo'` 直读。
 
-**Q1：为什么两线程程序的 core 有两条 NT_PRSTATUS？** core 是全进程快照：每个线程的寄存器各存一份，后续多线程断案靠它分辨真凶线程（见项目 17）。
+**Q1：为什么两线程程序的 core 有两条 NT_PRSTATUS？** core 是全进程快照：每个线程的寄存器各存一份，后续多线程断案靠它分辨真凶线程（见项目 21）。
 
 **Q2：生产服务器 core 常见消失的三个原因？** 一，core_pattern 被管道 handler 接管（systemd-coredump/apport），core 进了归档库而不是当前目录；二，ulimit -c 为 0（或 systemd 服务的 LimitCORE=0）；三，落盘目录磁盘满或无写权限。
 

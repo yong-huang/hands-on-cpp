@@ -1,0 +1,159 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "noexcept 与栈展开：terminate 的另外两个入口",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "laneA",
+      "label": "case A · noexcept 违反"
+    },
+    {
+      "id": "laneB",
+      "label": "case B · 展开途中析构再抛"
+    },
+    {
+      "id": "laneT",
+      "label": "终止链与断案"
+    }
+  ],
+  "phases": [
+    {
+      "id": "throw",
+      "label": "异常起飞",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "wall",
+      "label": "禁抛帧拦截",
+      "fromCol": 1,
+      "toCol": 1
+    },
+    {
+      "id": "solve",
+      "label": "terminate 与断案",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "throwA",
+    "wallA",
+    "term",
+    "abortnode"
+  ],
+  "nodes": [
+    {
+      "id": "throwA",
+      "lane": "laneA",
+      "col": 0,
+      "type": "security",
+      "label": "helper 抛出异常",
+      "sublabel": "runtime_error 合法起飞",
+      "tag": ":17 bt #11",
+      "width": 124
+    },
+    {
+      "id": "wallA",
+      "lane": "laneA",
+      "col": 1,
+      "type": "backend",
+      "label": "noexcept 帧拦下",
+      "sublabel": "栈未展开 · 调用方帧在场",
+      "tag": "调用方帧完整保留",
+      "width": 124
+    },
+    {
+      "id": "throwB",
+      "lane": "laneB",
+      "col": 0,
+      "type": "security",
+      "label": "work 抛出第一个异常",
+      "sublabel": "first boom · 两阶段展开",
+      "tag": ":57 bt #12",
+      "width": 136
+    },
+    {
+      "id": "dtorB",
+      "lane": "laneB",
+      "col": 1,
+      "type": "backend",
+      "label": "~Guard 析构再抛",
+      "sublabel": "second boom · 析构隐式禁抛",
+      "tag": ":49 bt #11",
+      "width": 128
+    },
+    {
+      "id": "term",
+      "lane": "laneT",
+      "col": 2,
+      "type": "backend",
+      "label": "std::terminate",
+      "sublabel": "__cxa_call_terminate 入口",
+      "width": 124
+    },
+    {
+      "id": "abortnode",
+      "lane": "laneT",
+      "col": 3,
+      "type": "database",
+      "label": "abort → SIGABRT core",
+      "sublabel": "exit 134 · 栈帧完整定格",
+      "tag": "bt 断案见下卡",
+      "width": 132
+    }
+  ],
+  "edges": [
+    {
+      "from": "throwA",
+      "to": "wallA",
+      "label": "试图穿越 noexcept 帧"
+    },
+    {
+      "from": "wallA",
+      "to": "term",
+      "label": "第一阶段掉头"
+    },
+    {
+      "from": "throwB",
+      "to": "dtorB",
+      "label": "第二阶段跑析构"
+    },
+    {
+      "from": "dtorB",
+      "to": "term",
+      "label": "双重异常"
+    },
+    {
+      "from": "term",
+      "to": "abortnode",
+      "label": "abort 转储 core",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "两案的 bt 读法（对照项目 15）",
+      "items": [
+        "15 未捕获异常：terminate → __cxa_throw → 业务帧两帧相邻，链最短",
+        "20 两案链多 3 环：__cxa_throw → _Unwind_RaiseException → __gxx_personality_v0 → __cxa_call_terminate",
+        "A 栈未展开铁证：调用方 stage_a_run 在场，info locals 读到 checkpoint=42"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "双重异常现场与 stderr",
+      "items": [
+        "B 的 bt 同框 work(:58 首抛侧) 与 ~Guard(:49 再抛)——异常死在找 catch 的路上，catch 齐全也救不了",
+        "析构函数默认 noexcept：第二个异常被隐式禁抛墙拦下，不进入第二轮展开",
+        "stderr 实测打印第二个异常的 what()（second boom），不是 first boom"
+      ]
+    }
+  ]
+}

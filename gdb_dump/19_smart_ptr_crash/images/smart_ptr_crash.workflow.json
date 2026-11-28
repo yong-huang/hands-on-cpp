@@ -1,0 +1,188 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "智能指针误用两案：双重所有权与 get() 逃逸",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "laneA",
+      "label": "案 A · 双重所有权"
+    },
+    {
+      "id": "laneB",
+      "label": "案 B · get() 逃逸"
+    },
+    {
+      "id": "laneR",
+      "label": "对照"
+    }
+  ],
+  "phases": [
+    {
+      "id": "misuse",
+      "label": "所有权误用",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "boom",
+      "label": "释放 / 悬垂",
+      "fromCol": 2,
+      "toCol": 2
+    },
+    {
+      "id": "solve",
+      "label": "core 取证",
+      "fromCol": 3,
+      "toCol": 4,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "newraw",
+    "dupown",
+    "ddelete",
+    "coreA",
+    "chaincmp"
+  ],
+  "nodes": [
+    {
+      "id": "newraw",
+      "lane": "laneA",
+      "col": 0,
+      "type": "security",
+      "label": "new Widget 一次",
+      "sublabel": "raw 只有一份所有权",
+      "width": 132
+    },
+    {
+      "id": "dupown",
+      "lane": "laneA",
+      "col": 1,
+      "type": "security",
+      "label": "a(raw); b(raw)",
+      "sublabel": "两个 unique_ptr 接管同一指针",
+      "tag": "双重所有权",
+      "width": 132
+    },
+    {
+      "id": "ddelete",
+      "lane": "laneA",
+      "col": 2,
+      "type": "backend",
+      "label": "作用域收尾析构",
+      "sublabel": "b 先 a 后 · 同址释放两遍",
+      "tag": "崩点 :53",
+      "width": 132
+    },
+    {
+      "id": "getesc",
+      "lane": "laneB",
+      "col": 1,
+      "type": "security",
+      "label": "raw = sp.get()",
+      "sublabel": "裸指针逃出所有权边界",
+      "width": 132
+    },
+    {
+      "id": "resetm",
+      "lane": "laneB",
+      "col": 2,
+      "type": "backend",
+      "label": "sp.reset() 释放",
+      "sublabel": "256KB 大块 · delete 即 munmap",
+      "tag": "崩点 :67",
+      "width": 132
+    },
+    {
+      "id": "coreA",
+      "lane": "laneA",
+      "col": 3,
+      "type": "database",
+      "label": "SIGABRT core",
+      "sublabel": "tcache 拦截 · exit 134",
+      "tag": "#5 参数栏带消息",
+      "width": 132
+    },
+    {
+      "id": "coreB",
+      "lane": "laneB",
+      "col": 3,
+      "type": "database",
+      "label": "SIGSEGV core",
+      "sublabel": "x/16gx 读不到 · exit 139",
+      "tag": "mappings 无此区间",
+      "width": 132
+    },
+    {
+      "id": "chaincmp",
+      "lane": "laneR",
+      "col": 4,
+      "type": "external",
+      "label": "C/C++ 帧链对照",
+      "sublabel": "free 链之上多出 C++ 所有权帧",
+      "tag": "对照项目 10",
+      "width": 132
+    }
+  ],
+  "edges": [
+    {
+      "from": "newraw",
+      "to": "dupown",
+      "label": "接管两份"
+    },
+    {
+      "from": "dupown",
+      "to": "ddelete",
+      "label": "析构两遍"
+    },
+    {
+      "from": "getesc",
+      "to": "resetm",
+      "label": "释放"
+    },
+    {
+      "from": "ddelete",
+      "to": "coreA",
+      "label": "glibc abort"
+    },
+    {
+      "from": "resetm",
+      "to": "coreB",
+      "label": "悬垂读"
+    },
+    {
+      "from": "coreA",
+      "to": "chaincmp",
+      "label": "bt 帧链"
+    },
+    {
+      "from": "coreB",
+      "to": "chaincmp",
+      "label": "对账"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "bt 里认「C++ 崩溃」的特征帧",
+      "items": [
+        "operator new/delete 与 default_delete、unique_ptr 模板帧（本案 #8/#9）",
+        "__cxa_* 异常链（项目 15）、_M_invoke（std::function）、_M_dispose（shared_ptr 控制块）",
+        "sized delete（operator delete(void*, size_t)）是 libstdc++ 内部的尾调用——bt 无独立帧"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "两种悬垂的取证分工",
+      "items": [
+        "小块（≤1032B 走 tcache）：页仍映射，x/16gx 读元数据、对照 free 前后内容（项目 9）",
+        "大块（≥128KB 走 mmap）：delete 即 munmap，读必 SIGSEGV，info proc mappings 对账空缺",
+        "SIGABRT 案的 bt 自带报错理由（#5 参数栏原样带 glibc 消息，与项目 10 同源）"
+      ]
+    }
+  ]
+}

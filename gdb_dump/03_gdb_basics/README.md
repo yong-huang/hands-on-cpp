@@ -314,7 +314,7 @@ gdb -q -batch -ex bt -ex 'info args' -ex 'info registers pc' \
 
 ## Pitfalls & Q&A
 
-- **现象：`print` 报 `optimized out`，bt 行号对不上**。编译带了 -O2：变量被收进寄存器、指令被重排，源码行与真实执行位置脱钩。解法：分析 core 一律 `-g -O0` 重编；只有二进制没源码时的破译见项目 21。
+- **现象：`print` 报 `optimized out`，bt 行号对不上**。编译带了 -O2：变量被收进寄存器、指令被重排，源码行与真实执行位置脱钩。解法：分析 core 一律 `-g -O0` 重编；只有二进制没源码时的破译见项目 26。
 - **现象：batch 卡住不动**。gdb 交互模式在输出满一屏时等分页确认，`-batch` 下没有终端回应就挂起。解法：链首加 `-ex 'set pagination off'`（本实验输出短未触发，输出长的链务必加）。
 - **现象：`info args` 输出与预期不符，读的是上一层函数的参数**。当前帧不在你以为的层——`frame N` 之后的取数命令都作用于新帧。解法：取数前先 `frame`（不带参数）确认当前层。
 - **现象：core 会话里 `break`/`next`/`step` 全部无效**。core 是只读现场，没有"运行"可控制；`run` 会放弃 core、启动 live 进程重新跑（见 How It Works 第 10 步）。解法：验尸用 bt/print/x，要动手术先 `run`。

@@ -1,0 +1,14 @@
+== temp core：SVWEEP-TEMP-7749 的运行期堆副本（strings -t x，文件偏移） ==
+   1190 SVWEEP-TEMP-7749 | fille
+  17338 SVWEEP-TEMP-7749 | filler 0123456789 abcdefghij padding
+  173b8 SVWEEP-TEMP-7749 | filler 0123456789 abcdefghij padding
+...共 2396 处（完整清单见 logs/bequest_temp.txt）
+== elem core：SVWEEP-ELEM-3312 的运行期堆副本 ==
+   1190 SVWEEP-ELEM-3312 | fille
+  17338 SVWEEP-ELEM-3312 | filler 0123456789 abcdefghij padding
+  173b8 SVWEEP-ELEM-3312 | filler 0123456789 abcdefghij padding
+...共 2394 处（完整清单见 logs/bequest_elem.txt）
+== 这些副本是谁留下的？ ==
+视图指向的 256KB mmap 缓冲已被 munmap（core 里没有它）；命中的是造串过程
+倍增扩容时留下的 <128KB 中间副本——free 不清零、主堆页仍映射、core 整页拓印（呼应项目 9）
+完整标记 SVWEEP-TEMP-7749 编译期不存在于二进制（.rodata 只有 %04d 格式）——运行期堆副本是唯一存在证明

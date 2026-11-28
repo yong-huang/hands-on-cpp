@@ -1,0 +1,6 @@
+== case temp：sv._M_str=0xffffb0cd6010（len=262192；程序自述 ptr=0xffffb0cd6010，同一运行一致） ==
+mappings 共 22 行区间；文本 grep "0xffffb0cd6010" 命中 0 行；区间包含判断：无命中
+结论：悬垂 ptr 不在任何映射区间 —— mmap 堆块 free 即 munmap 的地址空洞（对账手法同项目 5）
+== case elem：sv._M_str=0xffff92566010（len=262192；程序自述 ptr=0xffff92566010，同一运行一致） ==
+mappings 共 22 行区间；文本 grep "0xffff92566010" 命中 0 行；区间包含判断：无命中
+结论：悬垂 ptr 不在任何映射区间 —— mmap 堆块 free 即 munmap 的地址空洞（对账手法同项目 5）

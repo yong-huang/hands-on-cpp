@@ -1,0 +1,6 @@
+15 未捕获异常：terminate → __cxa_throw → 业务 throw 帧（两帧相邻，链最短）
+   两阶段协议把全栈找完才确认无人接住；stderr 打印的是抛出的那个异常
+20A noexcept 违反：__cxa_throw → _Unwind_RaiseException → __gxx_personality_v0 → __cxa_call_terminate → terminate
+   第一阶段走到 noexcept 帧就掉头进 terminate（链多 3 环）；栈未展开，调用方帧完整保留
+20B 展开途中析构再抛：同一长链，bt 同框 work(:58 首抛) 与 ~Guard(:49 再抛)——双重异常现场
+   析构隐式 noexcept 拦下第二个异常；stderr 打印的是第二个异常的 what()（实测）

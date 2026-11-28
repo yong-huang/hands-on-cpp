@@ -225,4 +225,4 @@ End of assembler dump.
 
 worker（工作）线程栈是 glibc（C 运行时库）用 mmap（向内核申请一段私有内存的映射机制）出来的私有映射。
 
-项目 17 的多线程断案里，worker 栈溢出时要先 `info threads` 切到肇事线程，其余手法与本实验完全一致。
+项目 21 的多线程断案里，worker 栈溢出时要先 `info threads` 切到肇事线程，其余手法与本实验完全一致。

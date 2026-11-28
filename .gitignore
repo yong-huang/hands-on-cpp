@@ -15,3 +15,6 @@ gdb_dump/*/build/
 # qt 实验的构建产物（CMake 可重建）
 qt/*/build/
 qt/build/
+# 悬案卷 29 的断案现场与自检证据（run.sh generate 可重建；evidence 含答案线索不发布）
+gdb_dump/29_cold_cases/cases/
+gdb_dump/29_cold_cases/answers/evidence/

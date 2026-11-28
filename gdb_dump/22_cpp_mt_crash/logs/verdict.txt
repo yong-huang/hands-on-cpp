@@ -1,0 +1,5 @@
+项目 21（SIGSEGV）：* 停在肇事线程，bt 顶就是案发行；其余线程停在等待原语 = 清白证据
+本案 A（SIGABRT）：* 停在肇事 worker，bt 顶是投递帧（pthread_kill/raise），
+  案发行(:41)在链中部；#8-#16 挂着 std::thread 启动链——这帧栈属于一条 std::thread 的身份证明
+本案 B（SIGABRT）：* 停在主线程（析构者），~thread(:173) → 析构行(:75)；
+  没有异常在飞（without an active exception），线程边界规则与 joinable 纪律各占一案
