@@ -3,6 +3,9 @@ core/*/build/
 core/*/logs/
 core/*/*/build/
 core/*/*/logs/
+# 并发实验的构建与日志产物（01_race_tsan.sh 可重建）
+concurrency/*/build/
+concurrency/*/logs/
 # gdb 实验的崩溃产物（run.sh 可重建）
 gdb_dump/*/crash
 gdb_dump/*/core

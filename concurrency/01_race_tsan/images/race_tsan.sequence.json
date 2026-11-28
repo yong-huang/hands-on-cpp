@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "丢失更新时序与 TSan 判定",
+    "output": "images/race_tsan.html",
+    "viewBox": [
+      980,
+      520
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "column_fit": "spread"
+  },
+  "participants": [
+    {
+      "id": "thread-a",
+      "type": "backend",
+      "label": "线程 A",
+      "sublabel": "jthread worker"
+    },
+    {
+      "id": "thread-b",
+      "type": "backend",
+      "label": "线程 B",
+      "sublabel": "jthread worker"
+    },
+    {
+      "id": "shared-mem",
+      "type": "database",
+      "label": "共享内存",
+      "sublabel": "int counter"
+    },
+    {
+      "id": "tsan",
+      "type": "security",
+      "label": "TSan 插桩层",
+      "sublabel": "记录每次访问"
+    },
+    {
+      "id": "report",
+      "type": "external",
+      "label": "检测报告",
+      "sublabel": "logs/*.log"
+    }
+  ],
+  "segments": [
+    {
+      "from": 145,
+      "to": 287,
+      "label": "交错执行：两次自增只生效一次"
+    },
+    {
+      "from": 325,
+      "to": 450,
+      "label": "TSan 判定：无同步的冲突读写对"
+    }
+  ],
+  "messages": [
+    {
+      "id": "a-load",
+      "from": "thread-a",
+      "to": "shared-mem",
+      "y": 165,
+      "label": "load counter → 100",
+      "variant": "default"
+    },
+    {
+      "id": "b-load",
+      "from": "thread-b",
+      "to": "shared-mem",
+      "y": 195,
+      "label": "load counter → 100",
+      "variant": "default"
+    },
+    {
+      "id": "a-store",
+      "from": "thread-a",
+      "to": "shared-mem",
+      "y": 225,
+      "label": "store 100+1 = 101",
+      "variant": "emphasis"
+    },
+    {
+      "id": "b-store",
+      "from": "thread-b",
+      "to": "shared-mem",
+      "y": 255,
+      "label": "store 100+1 = 101",
+      "variant": "emphasis"
+    },
+    {
+      "id": "lost-update",
+      "from": "shared-mem",
+      "to": "report",
+      "y": 282,
+      "label": "counter = 101：两次自增只生效一次",
+      "variant": "dashed"
+    },
+    {
+      "id": "tsan-pair",
+      "from": "tsan",
+      "to": "report",
+      "y": 345,
+      "label": "A/B 读写对之间无 happens-before",
+      "variant": "security"
+    },
+    {
+      "id": "tsan-warning",
+      "from": "tsan",
+      "to": "report",
+      "y": 375,
+      "label": "WARNING: data race @ counter",
+      "variant": "security"
+    },
+    {
+      "id": "tsan-summary",
+      "from": "tsan",
+      "to": "report",
+      "y": 405,
+      "label": "SUMMARY: data race counter_race.cpp:32",
+      "variant": "dashed"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "thread-a",
+      "from": 155,
+      "to": 230
+    },
+    {
+      "participant": "thread-b",
+      "from": 185,
+      "to": 260
+    },
+    {
+      "participant": "shared-mem",
+      "from": 160,
+      "to": 287
+    },
+    {
+      "participant": "tsan",
+      "from": 335,
+      "to": 410
+    },
+    {
+      "participant": "report",
+      "from": 275,
+      "to": 410
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "丢失更新",
+      "items": [
+        "期望 800000，TSan 下实测 104474（丢失 86.94%）",
+        "++ 是 load→add→store 三步，不是一步",
+        "后写回的线程把先写回的结果覆盖"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "判定依据",
+      "items": [
+        "两线程 + 同一内存 + 至少一写 + 无同步",
+        "读写对之间无 happens-before 关系",
+        "判定有据，不是启发式猜测"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "修复与验收",
+      "items": [
+        "std::atomic fetch_add 或 mutex 焊住两步",
+        "修复版连跑 10×3 轮零告警",
+        "计数守恒断言兜底"
+      ]
+    }
+  ]
+}

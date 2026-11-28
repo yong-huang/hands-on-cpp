@@ -16,14 +16,17 @@ ok()   { echo "  ✅ $*"; }
 die()  { echo "  ❌ $*" >&2; exit 1; }
 
 IMAGE="gdb-lab:ubuntu24"
-CASES="01 02 03 04 05 06 07 08 09 10 11 12"
+# 可用 GDB_CASES="01 06" 只生成子集（默认全卷 12 案）
+CASES="${GDB_CASES:-01 02 03 04 05 06 07 08 09 10 11 12}"
 
 if ! command -v gdb >/dev/null 2>&1; then
     command -v docker >/dev/null 2>&1 || die "需要 docker（本仓库用 OrbStack）"
     docker image inspect "$IMAGE" >/dev/null 2>&1 \
         || die "缺镜像 $IMAGE —— 构建步骤见 docs/gdb-core-dump.md 的「环境配置」"
     step "enter-container" "宿主机没有 gdb —— 送进 $IMAGE 执行"
-    exec docker run --rm -v "$PWD":/work -w /work --ulimit core=-1 "$IMAGE" \
+    docker_env=()
+    [ -n "${GDB_CASES:-}" ] && docker_env=(-e GDB_CASES="$GDB_CASES")
+    exec docker run --rm ${docker_env[@]+"${docker_env[@]}"} -v "$PWD":/work -w /work --ulimit core=-1 "$IMAGE" \
         bash ./run.sh "$@"
 fi
 
@@ -64,11 +67,11 @@ strip_one() {
     strip "$cdir/$bin"
 }
 
-# 提取 PIE 加载基址（core 里二进制首个映射区起点）
+# 提取 PIE 加载基址（core 里二进制首个映射区起点；映射表 objfile 列是绝对路径，按后缀匹配）
 load_base() {
     local cdir="$1" bin="$2"
     gdb -q -batch -ex 'info proc mappings' "$cdir/$bin" "$cdir/core" \
-        | awk -v b="$cdir/$bin" '$NF == b { print $1; exit }'
+        | awk -v b="$bin" '$NF ~ ("/" b "$") { print $1; exit }'
 }
 
 # gdb 断言：bt 全景逐条 egrep；证据存 answers/evidence/（核分阶段才看，断案期间属于 sealed 区）
@@ -89,12 +92,17 @@ check_stripped() {
     local n="$1" cdir="$2" bin="$3"
     [ -f "$cdir/$bin.debug" ] || die "case_$n 缺分离符号文件 $bin.debug"
     # ① 现场无符号：bt 里不得出现业务源文件名
-    if grep -q "$bin\.\(c\|cpp\):" "logs/case_${n}_bt.txt"; then
+    if grep -q "$bin\.\(c\|cpp\):" "answers/evidence/case_${n}_bt.txt"; then
         die "case_$n 应为无符号现场，bt 却出现了源码行（strip 失效？）"
     fi
     # ② addr2line 直译：把 bt 各帧地址逐个换算（PC - 基址 → 链接期 vaddr）
     local base; base=$(load_base "$cdir" "$bin")
     [ -n "$base" ] || die "case_$n 没提取到加载基址"
+    # 期望串归一化：函数名可能带模板/(anonymous namespace) 修饰、路径前缀随挂载而变，
+    # 只锚定最后一个 token 里的"源文件:行号"
+    local expect_line="${STRIPPED_EXPECT##* }"
+    expect_line="${expect_line##*/}"
+    [ -n "$expect_line" ] || die "case_$n 的 STRIPPED_EXPECT 为空"
     mkdir -p answers/evidence
     : >"answers/evidence/case_${n}_addr2line.txt"
     local addr pc vaddr hit=""
@@ -103,12 +111,12 @@ check_stripped() {
         addr2line -e "$cdir/$bin.debug" -f -C 0x"$(printf %x "$vaddr")" \
             | tr '\n' ' ' >>"answers/evidence/case_${n}_addr2line.txt"
         echo >>"answers/evidence/case_${n}_addr2line.txt"
-        if grep -qF "$STRIPPED_EXPECT" "answers/evidence/case_${n}_addr2line.txt"; then hit=1; fi
+        if grep -qF "$expect_line" "answers/evidence/case_${n}_addr2line.txt"; then hit=1; fi
     done < <(gdb -q -batch -ex 'bt 30' "$cdir/$bin" "$cdir/core" 2>/dev/null \
         | grep -oE '#[0-9]+ +0x[0-9a-f]+' | awk '{print $2}' | sort -u)
-    [ -n "$hit" ] || die "case_$n addr2line 未译出期望：$STRIPPED_EXPECT（证据 answers/evidence/case_${n}_addr2line.txt）"
-    # ③ add-symbol-file 恢复符号：业务源码行重新出现在 bt
-    gdb -q -batch -ex "add-symbol-file $PWD/$cdir/$bin.debug $base" \
+    [ -n "$hit" ] || die "case_$n addr2line 未译出期望：$expect_line（证据 answers/evidence/case_${n}_addr2line.txt）"
+    # ③ add-symbol-file 恢复符号：-o 基址（gdb 15 的 PIE 正确形式），业务源码行重新出现在 bt
+    gdb -q -batch -ex "add-symbol-file -o $base $cdir/$bin.debug" \
         -ex 'bt 30' "$cdir/$bin" "$cdir/core" >"answers/evidence/case_${n}_restored.txt" 2>&1 || true
     grep -Eq "$bin\.(c|cpp):[0-9]+" "answers/evidence/case_${n}_restored.txt" \
         || die "case_$n add-symbol-file 后 bt 仍无源码行（基址/命令不对）"

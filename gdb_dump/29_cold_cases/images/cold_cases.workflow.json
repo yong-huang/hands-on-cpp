@@ -1,0 +1,146 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "终极悬案卷：12 案限时断案",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "laneAuto",
+      "label": "出卷系统 · run.sh"
+    },
+    {
+      "id": "laneExam",
+      "label": "断案现场 · 你"
+    },
+    {
+      "id": "laneJudge",
+      "label": "裁判台 · 答案卷"
+    }
+  ],
+  "phases": [
+    {
+      "id": "gen",
+      "label": "出卷与自检",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "dig",
+      "label": "限时勘查",
+      "fromCol": 1,
+      "toCol": 2
+    },
+    {
+      "id": "score",
+      "label": "报告与核分",
+      "fromCol": 3,
+      "toCol": 3,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "gen",
+    "scene",
+    "forensics",
+    "report",
+    "grade"
+  ],
+  "nodes": [
+    {
+      "id": "gen",
+      "lane": "laneAuto",
+      "col": 0,
+      "type": "database",
+      "label": "run.sh generate",
+      "sublabel": "编译→真实崩溃→收核→断言链自检",
+      "tag": "歧义案不出卷",
+      "width": 128
+    },
+    {
+      "id": "scene",
+      "lane": "laneExam",
+      "col": 1,
+      "type": "backend",
+      "label": "领案 cases/case_NN",
+      "sublabel": "二进制 + core · 源码全部遮蔽",
+      "tag": "🔒 两案含 .debug",
+      "width": 132
+    },
+    {
+      "id": "forensics",
+      "lane": "laneExam",
+      "col": 2,
+      "type": "security",
+      "label": "gdb 勘查 · 25 分钟",
+      "sublabel": "bt / x · 🔒 案先破译",
+      "tag": "strings 可挖遗言",
+      "width": 140
+    },
+    {
+      "id": "report",
+      "lane": "laneExam",
+      "col": 3,
+      "type": "backend",
+      "label": "四要素报告",
+      "sublabel": "崩溃函数 / 行号 / 根因 / 修复",
+      "tag": "reports/template.md",
+      "width": 124
+    },
+    {
+      "id": "grade",
+      "lane": "laneJudge",
+      "col": 3,
+      "type": "database",
+      "label": "对照 answers 核分",
+      "sublabel": "4+3+2+1 十分制 · ≥10/12 通关",
+      "tag": "错案复盘进报告",
+      "width": 128
+    }
+  ],
+  "edges": [
+    {
+      "from": "gen",
+      "to": "scene",
+      "label": "12 现场就绪"
+    },
+    {
+      "from": "scene",
+      "to": "forensics",
+      "label": "开卷勘查"
+    },
+    {
+      "from": "forensics",
+      "to": "report",
+      "label": "证据落报告"
+    },
+    {
+      "from": "report",
+      "to": "grade",
+      "label": "逐案核分",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "现场里有什么（断案期间只看 cases/）",
+      "items": [
+        "cases/case_NN 只有二进制 + core + stderr 原文；源码与答案卷都遮蔽在 answers/",
+        "generate 断言链：exit 139/134 精确匹配 → core 落盘 → bt 模式命中 → 🔒 案 addr2line / add-symbol-file 三关",
+        "地址每次 generate 随 ASLR 变化——报告只锚定函数名与源码行号"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "规则与通关",
+      "items": [
+        "每案限时 ≤25 分钟，超时停笔按当前报告计分；连续超时回炉对应手法项目",
+        "🔒 无符号案（06/09）先破译再断案：addr2line 直译 PC → add-symbol-file 恢复符号 → strings 挖运行期消息",
+        "核分区 answers/（答案卷 + 遮蔽源码 + 自检证据 evidence/）断案期间别开，≥10/12 毕业通关"
+      ]
+    }
+  ]
+}
