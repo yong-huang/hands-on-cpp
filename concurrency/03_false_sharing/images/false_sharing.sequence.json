@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "伪共享：同一条缓存行上的所有权乒乓",
+    "output": "images/false_sharing.html",
+    "viewBox": [
+      980,
+      520
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "locale": "zh-CN",
+    "column_fit": "spread"
+  },
+  "participants": [
+    {
+      "id": "core-a",
+      "type": "backend",
+      "label": "核心 A",
+      "sublabel": "线程 0 累加"
+    },
+    {
+      "id": "core-b",
+      "type": "backend",
+      "label": "核心 B",
+      "sublabel": "线程 1 累加"
+    },
+    {
+      "id": "line-packed",
+      "type": "database",
+      "label": "同一条缓存行",
+      "sublabel": "packed：计数器同住"
+    },
+    {
+      "id": "line-split",
+      "type": "database",
+      "label": "各自缓存行",
+      "sublabel": "padded / local"
+    }
+  ],
+  "segments": [
+    {
+      "from": 145,
+      "to": 320,
+      "label": "packed：所有权乒乓（实测 12 倍慢）"
+    },
+    {
+      "from": 340,
+      "to": 465,
+      "label": "隔离与本地化：零跨核往返"
+    }
+  ],
+  "messages": [
+    {
+      "id": "a-write",
+      "from": "core-a",
+      "to": "line-packed",
+      "y": 165,
+      "label": "写计数器 0：行独占（Modified）",
+      "variant": "default"
+    },
+    {
+      "id": "b-write",
+      "from": "core-b",
+      "to": "line-packed",
+      "y": 205,
+      "label": "写计数器 1：夺走所有权",
+      "variant": "emphasis"
+    },
+    {
+      "id": "invalidate-a",
+      "from": "line-packed",
+      "to": "core-a",
+      "y": 240,
+      "label": "核心 A 副本作废（Invalid）",
+      "variant": "return"
+    },
+    {
+      "id": "a-again",
+      "from": "core-a",
+      "to": "line-packed",
+      "y": 275,
+      "label": "写计数器 0：再夺回",
+      "variant": "emphasis"
+    },
+    {
+      "id": "b-again",
+      "from": "core-b",
+      "to": "line-packed",
+      "y": 310,
+      "label": "写计数器 1：又夺走",
+      "variant": "emphasis"
+    },
+    {
+      "id": "split-a",
+      "from": "core-a",
+      "to": "line-split",
+      "y": 375,
+      "label": "写行 A：独占，零所有权转移",
+      "variant": "default"
+    },
+    {
+      "id": "split-b",
+      "from": "core-b",
+      "to": "line-split",
+      "y": 405,
+      "label": "写行 B：独占，零所有权转移",
+      "variant": "default"
+    },
+    {
+      "id": "local-note",
+      "from": "core-a",
+      "to": "line-split",
+      "y": 437,
+      "label": "local 版：整轮寄存器累加，结尾只合并一次",
+      "variant": "dashed"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "core-a",
+      "from": 155,
+      "to": 318
+    },
+    {
+      "participant": "core-b",
+      "from": 195,
+      "to": 318
+    },
+    {
+      "participant": "line-packed",
+      "from": 160,
+      "to": 318
+    },
+    {
+      "participant": "core-a",
+      "from": 365,
+      "to": 445
+    },
+    {
+      "participant": "core-b",
+      "from": 365,
+      "to": 445
+    },
+    {
+      "participant": "line-split",
+      "from": 365,
+      "to": 445
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "实测阶梯",
+      "items": [
+        "packed 476ms → padded 37ms（12.8 倍）",
+        "→ local 4ms（再快 8 倍）",
+        "4 线程 × 2e7 次累加，7 轮取中位数"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "判定依据",
+      "items": [
+        "不同地址、同一条 64B 缓存行",
+        "MESI：写入前必须夺成独占状态",
+        "不是数据竞争：TSan 零告警"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "三步法三问",
+      "items": [
+        "先问：能不能根本不共享（local）",
+        "再问：要不要缓存行隔离（alignas(64)）",
+        "最后才谈加锁与原子操作"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "线程生命周期：手动收尾 vs RAII 自动收尾",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+  },
+  "lanes": [
+    {
+      "id": "manual",
+      "label": "std::thread 手动收尾"
+    },
+    {
+      "id": "auto",
+      "label": "jthread 自动收尾（RAII，推荐主路径）"
+    },
+    {
+      "id": "doom",
+      "label": "失控结局"
+    }
+  ],
+  "phases": [
+    {
+      "id": "construct",
+      "label": "构造",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "act",
+      "label": "收尾动作",
+      "fromCol": 1,
+      "toCol": 1
+    },
+    {
+      "id": "result",
+      "label": "结局",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "j_constructed",
+    "j_dtor",
+    "j_ok"
+  ],
+  "nodes": [
+    {
+      "id": "t_constructed",
+      "lane": "manual",
+      "col": 0,
+      "type": "frontend",
+      "width": 140,
+      "label": "std::thread 构造完成",
+      "sublabel": "joinable 可回收态"
+    },
+    {
+      "id": "t_joined",
+      "lane": "manual",
+      "col": 1,
+      "type": "backend",
+      "width": 130,
+      "label": "join()",
+      "sublabel": "阻塞等待并回收"
+    },
+    {
+      "id": "t_ok",
+      "lane": "manual",
+      "col": 2,
+      "type": "external",
+      "width": 130,
+      "label": "干净退场",
+      "sublabel": "资源回收完毕"
+    },
+    {
+      "id": "j_constructed",
+      "lane": "auto",
+      "col": 0,
+      "type": "frontend",
+      "width": 140,
+      "label": "jthread 构造完成",
+      "sublabel": "自带 stop_token"
+    },
+    {
+      "id": "j_dtor",
+      "lane": "auto",
+      "col": 1,
+      "type": "backend",
+      "width": 130,
+      "label": "jthread 析构",
+      "sublabel": "request_stop 先收工",
+      "tag": "RAII"
+    },
+    {
+      "id": "j_ok",
+      "lane": "auto",
+      "col": 2,
+      "type": "external",
+      "width": 130,
+      "label": "自动 join",
+      "sublabel": "永不脱管"
+    },
+    {
+      "id": "d_terminate",
+      "lane": "doom",
+      "col": 1,
+      "type": "security",
+      "width": 140,
+      "label": "std::terminate",
+      "sublabel": "joinable 析构 = 处决",
+      "tag": "SIGABRT"
+    },
+    {
+      "id": "d_detach",
+      "lane": "doom",
+      "col": 2,
+      "type": "security",
+      "width": 140,
+      "label": "detach() 脱管",
+      "sublabel": "无人看管无人回收"
+    },
+    {
+      "id": "d_dangling",
+      "lane": "doom",
+      "col": 3,
+      "type": "security",
+      "width": 140,
+      "label": "悬垂引用",
+      "sublabel": "摸已销毁的栈帧",
+      "tag": "UB"
+    }
+  ],
+  "edges": [
+    {
+      "from": "t_constructed",
+      "to": "t_joined",
+      "label": "等待交活"
+    },
+    {
+      "from": "t_joined",
+      "to": "t_ok",
+      "label": "回收完毕"
+    },
+    {
+      "from": "j_constructed",
+      "to": "j_dtor",
+      "label": "析构触发"
+    },
+    {
+      "from": "j_dtor",
+      "to": "j_ok",
+      "label": "自动 join"
+    },
+    {
+      "from": "t_constructed",
+      "to": "d_terminate",
+      "label": "joinable 态析构"
+    },
+    {
+      "from": "t_constructed",
+      "to": "d_detach",
+      "label": "detach() 脱管"
+    },
+    {
+      "from": "d_detach",
+      "to": "d_dangling",
+      "label": "宿主栈帧先死"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "处决分支",
+      "items": [
+        "joinable 态析构不隐式 join、不隐式 detach",
+        "标准明文规定调用 std::terminate",
+        "libc++abi terminating 就是处决现场"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "detach 陷阱",
+      "items": [
+        "脱管后没人等待、没人回收",
+        "worker 引用宿主栈帧 → 悬垂访问 UB",
+        "TSan 抓伴生竞争，ASan 抓悬垂本体"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "jthread 保险",
+      "items": [
+        "析构序列：先 request_stop 再 join",
+        "stop_token 协作式取消，worker 轮询收工",
+        "RAII 兜底：提前 return、异常栈展开都逃不掉"
+      ]
+    }
+  ]
+}
